@@ -7,11 +7,33 @@ from datetime import date
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
-from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 
 from .forms import EmployeeImportForm
 from .models import Employee
+
+
+def normalize_search_text(value: str) -> str:
+    return " ".join(str(value or "").casefold().split())
+
+
+def normalize_phone(value: str) -> str:
+    return "".join(character for character in str(value or "") if character.isdigit())
+
+
+def employee_matches_query(employee: Employee, query: str) -> bool:
+    text_query = normalize_search_text(query)
+    phone_query = normalize_phone(query)
+    searchable_fields = [
+        employee.full_name,
+        employee.position,
+        employee.department,
+        employee.email,
+        employee.phone,
+    ]
+    if any(text_query in normalize_search_text(field) for field in searchable_fields):
+        return True
+    return bool(phone_query and phone_query in normalize_phone(employee.phone))
 
 
 @login_required
@@ -19,15 +41,11 @@ def employee_list(request):
     query = request.GET.get("q", "").strip()
     department = request.GET.get("department", "").strip()
     employees = Employee.objects.select_related("manager", "user")
-    if query:
-        employees = employees.filter(
-            Q(full_name__icontains=query) |
-            Q(position__icontains=query) |
-            Q(phone__icontains=query)
-        )
     if department:
-        employees = employees.filter(department__icontains=department)
-    employees = employees.distinct().order_by("full_name")
+        employees = employees.filter(department=department)
+    employees = employees.order_by("full_name")
+    if query:
+        employees = [employee for employee in employees if employee_matches_query(employee, query)]
     departments = Employee.objects.values_list("department", flat=True).distinct().order_by("department")
     emergency_contacts = Employee.objects.filter(
         full_name__in=[
@@ -45,6 +63,7 @@ def employee_list(request):
             "query": query,
             "department": department,
             "emergency_contacts": emergency_contacts,
+            "employees_count": len(employees) if isinstance(employees, list) else employees.count(),
         },
     )
 

@@ -12,7 +12,7 @@ class DevelopmentPlanTests(TestCase):
         self.user = User.objects.create_user(username="student")
         self.employee = Employee.objects.create(
             user=self.user,
-            full_name="Горбунов Илья Олегович",
+            full_name="Горбунов Иван Олегович",
             position="Developer",
             department="IT",
             email="student@example.com",

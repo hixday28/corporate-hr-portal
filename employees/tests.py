@@ -30,6 +30,25 @@ class EmployeeTests(TestCase):
         response = self.client.get(reverse("employee_list"), {"department": "IT"})
         self.assertContains(response, "Иванов Иван Иванович")
 
+    def test_employee_search_by_name_does_not_match_every_phone(self):
+        Employee.objects.create(
+            full_name="Петров Петр Петрович",
+            position="Analyst",
+            department="Analytics",
+            email="petrov@example.com",
+            phone="+7 900 111-22-33",
+            hire_date=date(2025, 5, 11),
+        )
+        self.client.login(username="student", password="Student123!")
+        response = self.client.get(reverse("employee_list"), {"q": "Иванов"})
+        self.assertContains(response, "Иванов Иван Иванович")
+        self.assertNotContains(response, "Петров Петр Петрович")
+
+    def test_employee_search_by_cyrillic_name_is_case_insensitive(self):
+        self.client.login(username="student", password="Student123!")
+        response = self.client.get(reverse("employee_list"), {"q": "иванов"})
+        self.assertContains(response, "Иванов Иван Иванович")
+
     def test_csv_import_creates_employee(self):
         self.client.login(username="student", password="Student123!")
         csv_data = (

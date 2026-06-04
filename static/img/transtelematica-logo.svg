@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 150" role="img" aria-labelledby="title desc">
+  <title id="title">Транстелематика</title>
+  <desc id="desc">Логотип Транстелематика, группа компаний ИТЭЛМА</desc>
+  <defs>
+    <linearGradient id="mark" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0" stop-color="#07227f"/>
+      <stop offset="1" stop-color="#0b55b8"/>
+    </linearGradient>
+    <linearGradient id="word" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0" stop-color="#07318b"/>
+      <stop offset=".58" stop-color="#0b68c8"/>
+      <stop offset="1" stop-color="#62c4df"/>
+    </linearGradient>
+  </defs>
+  <g fill="none" stroke="url(#mark)" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M31 104c24-9 38-37 27-54-8-12-25-12-39-1C5 60 1 82 9 100c10 21 43 23 70 9 29-15 44-42 35-68C105 16 75 3 49 16c-20 10-30 33-21 54" stroke-width="14"/>
+    <path d="M41 92c19 14 52 13 76-2 15-10 22-22 18-33" stroke-width="14"/>
+  </g>
+  <text x="166" y="82" fill="url(#word)" font-family="Arial, Helvetica, sans-serif" font-size="52" font-weight="800">Транстелематика</text>
+  <text x="168" y="126" fill="#0d55b8" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" letter-spacing="1">Группа компаний ИТЭЛМА</text>
+</svg>

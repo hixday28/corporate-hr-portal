@@ -33,14 +33,14 @@ class Command(BaseCommand):
             username="admin",
             defaults={
                 "email": "admin@example.com",
-                "first_name": "Илья",
+                "first_name": "Иван",
                 "last_name": "Горбунов",
                 "is_staff": True,
                 "is_superuser": True,
             },
         )
         admin.email = "admin@example.com"
-        admin.first_name = "Илья"
+        admin.first_name = "Иван"
         admin.last_name = "Горбунов"
         admin.is_staff = True
         admin.is_superuser = True
@@ -50,7 +50,7 @@ class Command(BaseCommand):
 
         student, _ = User.objects.get_or_create(
             username="student",
-            defaults={"email": "student@example.com", "first_name": "Илья", "last_name": "Горбунов"},
+            defaults={"email": "student@example.com", "first_name": "Иван", "last_name": "Горбунов"},
         )
         if employee_password:
             student.set_password(employee_password)
@@ -77,7 +77,7 @@ class Command(BaseCommand):
             email="student@example.com",
             defaults={
                 "user": student,
-                "full_name": "Горбунов Илья Олегович",
+                "full_name": "Горбунов Иван Олегович",
                 "position": "Junior Python Developer",
                 "department": "Цифровые продукты",
                 "phone": "+7 999 120-45-67",
@@ -90,7 +90,7 @@ class Command(BaseCommand):
             email="admin@example.com",
             defaults={
                 "user": admin,
-                "full_name": "Горбунов Илья Олегович",
+                "full_name": "Горбунов Иван Олегович",
                 "position": "Руководитель HR-портала",
                 "department": "Цифровые продукты",
                 "phone": "+7 999 000-10-20",

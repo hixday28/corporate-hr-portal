@@ -1,15 +1,19 @@
 {% extends "base.html" %}
-{% block title %}Личный кабинет | HR Portal{% endblock %}
+{% block title %}Личный кабинет | Транстелематика{% endblock %}
 {% block content %}
-<section class="hero-panel">
+<section class="hero-panel dashboard-hero">
     <div>
-        <p class="eyebrow">Личный кабинет</p>
+        <p class="eyebrow">Транстелематика · HR-портал</p>
         <h1>Здравствуйте, {{ employee.full_name|default:user.username }}</h1>
         {% if employee %}
             <p class="muted">{{ employee.position }} · {{ employee.department }}</p>
         {% else %}
             <p class="muted">Профиль сотрудника пока не привязан.</p>
         {% endif %}
+        <p class="company-note">
+            Внутренний портал для сотрудников сервисного центра: новости, кадровые документы,
+            адресная книга и индивидуальные планы развития в одном месте.
+        </p>
     </div>
     <aside class="quote-box">
         <span>Мотивационная цитата дня</span>

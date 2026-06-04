@@ -12,7 +12,7 @@ class AuthenticationTests(TestCase):
         self.user = User.objects.create_user(username="student", password="Student123!")
         self.employee = Employee.objects.create(
             user=self.user,
-            full_name="Горбунов Илья Олегович",
+            full_name="Горбунов Иван Олегович",
             position="Junior Developer",
             department="IT",
             email="student@example.com",
@@ -32,7 +32,7 @@ class AuthenticationTests(TestCase):
     def test_dashboard_shows_employee_profile(self):
         self.client.login(username="student", password="Student123!")
         response = self.client.get(reverse("dashboard"))
-        self.assertContains(response, "Горбунов Илья Олегович")
+        self.assertContains(response, "Горбунов Иван Олегович")
         self.assertContains(response, "Junior Developer")
 
 # Create your tests here.
