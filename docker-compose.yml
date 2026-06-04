@@ -1,0 +1,12 @@
+services:
+  web:
+    build: .
+    container_name: hr_portal_web
+    ports:
+      - "8000:8000"
+    volumes:
+      - .:/app
+    env_file:
+      - .env
+    environment:
+      - DJANGO_SETTINGS_MODULE=config.settings

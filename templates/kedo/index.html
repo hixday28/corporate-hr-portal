@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}КЭДО | HR Portal{% endblock %}
+{% block content %}
+<section class="section-title">
+    <div>
+        <p class="eyebrow">Кадровый электронный документооборот</p>
+        <h1>КЭДО</h1>
+    </div>
+</section>
+<section class="grid cards-grid">
+    {% for title, url_name, description in documents %}
+        <div class="card">
+            <h2>{{ title }}</h2>
+            <p>{{ description }}</p>
+            {% if url_name %}
+                <a class="primary small" href="{% url url_name %}">Оформить</a>
+            {% else %}
+                <button class="secondary small" type="button" disabled>Демо-модуль</button>
+            {% endif %}
+        </div>
+    {% endfor %}
+</section>
+<section class="section">
+    <h2>Мои заявления на отпуск</h2>
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>Период</th><th>Тип</th><th>Статус</th><th></th></tr></thead>
+            <tbody>
+                {% for request in leave_requests %}
+                    <tr>
+                        <td>{{ request.start_date }} — {{ request.end_date }}</td>
+                        <td>{{ request.get_vacation_type_display }}</td>
+                        <td>{{ request.get_status_display }}</td>
+                        <td><a href="{% url 'leave_detail' request.pk %}">Открыть</a></td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="4">Заявлений пока нет.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

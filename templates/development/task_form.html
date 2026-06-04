@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Новая задача ИПР | HR Portal{% endblock %}
+{% block content %}
+<section class="form-page">
+    <h1>Добавить задачу в ИПР</h1>
+    {% if plan %}
+        <form method="post" class="form card">{% csrf_token %}{{ form.as_p }}<button class="primary" type="submit">Добавить</button></form>
+    {% else %}
+        <div class="card">У вас пока нет активного плана развития.</div>
+    {% endif %}
+</section>
+{% endblock %}

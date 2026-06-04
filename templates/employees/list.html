@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Адресная книга | HR Portal{% endblock %}
+{% block content %}
+<section class="section-title">
+    <div><p class="eyebrow">Адресная книга</p><h1>Сотрудники</h1></div>
+    <a class="secondary" href="{% url 'employee_import' %}">Импорт CSV</a>
+</section>
+<form class="filters card" method="get">
+    <input name="q" value="{{ query }}" placeholder="Поиск по имени">
+    <select name="department">
+        <option value="">Все отделы</option>
+        {% for item in departments %}
+            <option value="{{ item }}" {% if item == department %}selected{% endif %}>{{ item }}</option>
+        {% endfor %}
+    </select>
+    <button class="primary" type="submit">Найти</button>
+</form>
+<section class="employee-grid">
+    {% for employee in employees %}
+        <a class="card employee-card" href="{% url 'employee_detail' employee.pk %}">
+            <h2>{{ employee.full_name }}</h2>
+            <p>{{ employee.position }}</p>
+            <span>{{ employee.department }}</span>
+            <small>{{ employee.email }}</small>
+        </a>
+    {% empty %}
+        <div class="card">Сотрудники не найдены.</div>
+    {% endfor %}
+</section>
+{% endblock %}

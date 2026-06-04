@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Заявление на отпуск | HR Portal{% endblock %}
+{% block content %}
+<section class="form-page">
+    <h1>Заявление на отпуск</h1>
+    <form method="post" class="form card">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button class="primary" type="submit">Сформировать заявление</button>
+    </form>
+</section>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Новости | HR Portal{% endblock %}
+{% block content %}
+<section class="section-title">
+    <div>
+        <p class="eyebrow">Корпоративная лента</p>
+        <h1>Новости компании</h1>
+    </div>
+</section>
+<div id="news-feed" class="news-feed">
+    {% for item in initial_news %}
+        <article class="card news-card">
+            <div class="meta">
+                <span class="pill">{{ item.get_category_display }}</span>
+                <span>{{ item.published_at|date:"d.m.Y H:i" }}</span>
+            </div>
+            <h2>{{ item.title }}</h2>
+            <p>{{ item.text }}</p>
+            <small>Автор: {{ item.author.get_full_name|default:item.author.username }}</small>
+        </article>
+    {% endfor %}
+</div>
+<div id="feed-sentinel" class="sentinel">Загрузка новостей...</div>
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'js/news.js' %}"></script>
+{% endblock %}

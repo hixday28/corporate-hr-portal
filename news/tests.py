@@ -1,0 +1,38 @@
+from datetime import timedelta
+
+from django.contrib.auth.models import User
+from django.test import TestCase
+from django.urls import reverse
+from django.utils import timezone
+
+from .models import News
+
+
+class NewsTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(username="student", password="Student123!")
+        for index in range(8):
+            News.objects.create(
+                title=f"Новость {index}",
+                text="Текст новости",
+                published_at=timezone.now() - timedelta(days=index),
+                author=self.user,
+                category="company",
+            )
+
+    def test_news_string_is_title(self):
+        self.assertEqual(str(News.objects.first()), "Новость 0")
+
+    def test_news_page_requires_login(self):
+        response = self.client.get(reverse("news_list"))
+        self.assertEqual(response.status_code, 302)
+
+    def test_news_feed_api_returns_json(self):
+        self.client.login(username="student", password="Student123!")
+        response = self.client.get(reverse("news_feed_api"), {"page": 1})
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertEqual(len(data["items"]), 6)
+        self.assertTrue(data["has_next"])
+
+# Create your tests here.

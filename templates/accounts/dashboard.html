@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Личный кабинет | HR Portal{% endblock %}
+{% block content %}
+<section class="hero-panel">
+    <div>
+        <p class="eyebrow">Личный кабинет</p>
+        <h1>Здравствуйте, {{ employee.full_name|default:user.username }}</h1>
+        {% if employee %}
+            <p class="muted">{{ employee.position }} · {{ employee.department }}</p>
+        {% else %}
+            <p class="muted">Профиль сотрудника пока не привязан.</p>
+        {% endif %}
+    </div>
+    <aside class="quote-box">
+        <span>Мотивационная цитата дня</span>
+        <p>“{{ quote.text }}”</p>
+        <small>{{ quote.author }}</small>
+    </aside>
+</section>
+
+<section class="grid cards-grid">
+    {% for title, url_name, description in cards %}
+        <a class="card nav-card" href="{% url url_name %}">
+            <h2>{{ title }}</h2>
+            <p>{{ description }}</p>
+        </a>
+    {% endfor %}
+</section>
+
+<section class="section">
+    <div class="section-title">
+        <h2>Последние новости</h2>
+        <a href="{% url 'news_list' %}">Все новости</a>
+    </div>
+    <div class="list">
+        {% for item in latest_news %}
+            <article class="list-item">
+                <span class="pill">{{ item.get_category_display }}</span>
+                <h3>{{ item.title }}</h3>
+                <p>{{ item.text|truncatechars:160 }}</p>
+            </article>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Онбординг | HR Portal{% endblock %}
+{% block content %}
+<section class="hero-panel">
+    <div>
+        <p class="eyebrow">Онбординг</p>
+        <h1>Добро пожаловать в компанию</h1>
+        <p class="muted">Этот раздел помогает новому сотруднику быстро освоиться и найти нужные контакты.</p>
+    </div>
+</section>
+<section class="grid two-col">
+    <div class="card"><h2>О компании</h2><p>Мы развиваем цифровые продукты для внутренних процессов и клиентских сервисов. Главный принцип — понятная коммуникация и ответственность за результат.</p></div>
+    <div class="card"><h2>Генеральный директор</h2><p>Алексей Сергеевич Иванов. Открытая встреча с новыми сотрудниками проходит каждый первый понедельник месяца.</p></div>
+    <div class="card"><h2>HR</h2><p>hr@example.com · +7 495 100-20-30<br>Вопросы оформления, отпусков, адаптации.</p></div>
+    <div class="card"><h2>Техническая поддержка</h2><p>support@example.com · внутренний номер 777<br>Доступы, почта, VPN, оборудование.</p></div>
+</section>
+<section class="section">
+    <h2>Первые шаги</h2>
+    <ol class="steps">{% for step in steps %}<li>{{ step }}</li>{% endfor %}</ol>
+    <h2>Полезные ссылки</h2>
+    <div class="chips"><span>База знаний</span><span>Регламенты</span><span>Календарь обучения</span><span>Корпоративная почта</span></div>
+</section>
+{% endblock %}

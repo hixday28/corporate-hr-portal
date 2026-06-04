@@ -1,0 +1,72 @@
+from __future__ import annotations
+
+import csv
+import io
+from datetime import date
+
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth.models import User
+from django.shortcuts import get_object_or_404, redirect, render
+
+from .forms import EmployeeImportForm
+from .models import Employee
+
+
+@login_required
+def employee_list(request):
+    query = request.GET.get("q", "").strip()
+    department = request.GET.get("department", "").strip()
+    employees = Employee.objects.select_related("manager", "user")
+    if query:
+        employees = employees.filter(full_name__icontains=query)
+    if department:
+        employees = employees.filter(department__icontains=department)
+    departments = Employee.objects.values_list("department", flat=True).distinct().order_by("department")
+    return render(
+        request,
+        "employees/list.html",
+        {"employees": employees, "departments": departments, "query": query, "department": department},
+    )
+
+
+@login_required
+def employee_detail(request, pk: int):
+    employee = get_object_or_404(Employee.objects.select_related("manager", "user"), pk=pk)
+    return render(request, "employees/detail.html", {"employee": employee})
+
+
+@login_required
+def import_employees(request):
+    form = EmployeeImportForm(request.POST or None, request.FILES or None)
+    report: list[str] = []
+    if request.method == "POST" and form.is_valid():
+        content = form.cleaned_data["csv_file"].read().decode("utf-8-sig")
+        reader = csv.DictReader(io.StringIO(content))
+        created = 0
+        for row_number, row in enumerate(reader, start=2):
+            try:
+                username = row.get("username") or row["email"].split("@")[0]
+                user, _ = User.objects.get_or_create(
+                    username=username,
+                    defaults={"email": row["email"], "first_name": row["full_name"].split()[0]},
+                )
+                Employee.objects.update_or_create(
+                    email=row["email"],
+                    defaults={
+                        "user": user,
+                        "full_name": row["full_name"],
+                        "position": row["position"],
+                        "department": row["department"],
+                        "phone": row.get("phone", ""),
+                        "hire_date": date.fromisoformat(row["hire_date"]),
+                        "bio": row.get("bio", ""),
+                    },
+                )
+                created += 1
+            except (KeyError, ValueError) as error:
+                report.append(f"Строка {row_number}: пропущена ({error})")
+        messages.success(request, f"Импорт завершен. Обработано сотрудников: {created}.")
+        if not report:
+            report.append("Ошибок импорта не найдено.")
+    return render(request, "employees/import.html", {"form": form, "report": report})

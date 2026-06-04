@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Импорт сотрудников | HR Portal{% endblock %}
+{% block content %}
+<section class="form-page">
+    <h1>Импорт сотрудников из CSV</h1>
+    <form method="post" enctype="multipart/form-data" class="form card">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button class="primary" type="submit">Импортировать</button>
+    </form>
+    {% if report %}
+        <div class="card"><h2>Отчет импорта</h2>{% for item in report %}<p>{{ item }}</p>{% endfor %}</div>
+    {% endif %}
+</section>
+{% endblock %}

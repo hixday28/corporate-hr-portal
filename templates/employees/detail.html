@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}{{ employee.full_name }} | HR Portal{% endblock %}
+{% block content %}
+<section class="profile card">
+    <div class="avatar">{{ employee.full_name|first }}</div>
+    <div>
+        <p class="eyebrow">{{ employee.department }}</p>
+        <h1>{{ employee.full_name }}</h1>
+        <p class="muted">{{ employee.position }}</p>
+        <p>{{ employee.bio }}</p>
+        <dl>
+            <dt>Email</dt><dd>{{ employee.email }}</dd>
+            <dt>Телефон</dt><dd>{{ employee.phone }}</dd>
+            <dt>Дата приема</dt><dd>{{ employee.hire_date }}</dd>
+            <dt>Руководитель</dt><dd>{{ employee.manager|default:"Не указан" }}</dd>
+        </dl>
+    </div>
+</section>
+{% endblock %}

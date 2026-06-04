@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}ИПР | HR Portal{% endblock %}
+{% block content %}
+<section class="section-title">
+    <div><p class="eyebrow">Индивидуальный план развития</p><h1>Мой ИПР</h1></div>
+    <a class="secondary" href="{% url 'development_task_create' %}">Добавить задачу</a>
+</section>
+{% for plan in plans %}
+    <section class="card plan-card">
+        <div class="meta"><span class="pill">{{ plan.get_status_display }}</span><span>Дедлайн: {{ plan.deadline }}</span></div>
+        <h2>{{ plan.goal }}</h2>
+        <p>{{ plan.description }}</p>
+        <div class="chips">{% for skill in plan.skills.all %}<span>{{ skill.name }}</span>{% endfor %}</div>
+        <h3>Задачи</h3>
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Задача</th><th>Описание</th><th>Статус</th></tr></thead>
+                <tbody>
+                    {% for task in plan.tasks.all %}
+                        <tr><td>{{ task.title }}</td><td>{{ task.description }}</td><td>{{ task.get_status_display }}</td></tr>
+                    {% empty %}
+                        <tr><td colspan="3">Задачи пока не добавлены.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% if plan.manager_comment %}<p class="manager-note">Комментарий руководителя: {{ plan.manager_comment }}</p>{% endif %}
+    </section>
+{% empty %}
+    <section class="card">План развития пока не назначен.</section>
+{% endfor %}
+{% endblock %}
