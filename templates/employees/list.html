@@ -1,30 +1,72 @@
 {% extends "base.html" %}
 {% block title %}Адресная книга | HR Portal{% endblock %}
 {% block content %}
-<section class="section-title">
-    <div><p class="eyebrow">Адресная книга</p><h1>Сотрудники</h1></div>
-    <a class="secondary" href="{% url 'employee_import' %}">Импорт CSV</a>
+<section class="directory-hero">
+    <div>
+        <p class="eyebrow">Группа компаний ИТЭЛМА</p>
+        <h1>Адресная книга</h1>
+        <p>Контакты сотрудников, подразделения, внутренние номера и быстрый поиск.</p>
+    </div>
+    <a class="directory-import" href="{% url 'employee_import' %}">Импорт CSV</a>
 </section>
-<form class="filters card" method="get">
-    <input name="q" value="{{ query }}" placeholder="Поиск по имени">
+
+<section class="directory-emergency">
+    <div class="directory-emergency-badge">
+        <span>Техподдержка</span>
+        <b>580</b>
+    </div>
+    <div class="directory-emergency-list">
+        {% for contact in emergency_contacts %}
+            <button class="directory-emergency-item" type="button" data-copy="{{ contact.phone }}">
+                <span>{{ contact.full_name }}</span>
+                <b>{{ contact.phone }}</b>
+            </button>
+        {% empty %}
+            <span class="muted">Контакты техподдержки можно отредактировать в админ-панели.</span>
+        {% endfor %}
+    </div>
+</section>
+
+<form class="directory-controls" method="get">
+    <input name="q" value="{{ query }}" placeholder="Поиск по имени, должности или номеру">
     <select name="department">
-        <option value="">Все отделы</option>
+        <option value="">Все подразделения</option>
         {% for item in departments %}
             <option value="{{ item }}" {% if item == department %}selected{% endif %}>{{ item }}</option>
         {% endfor %}
     </select>
     <button class="primary" type="submit">Найти</button>
 </form>
-<section class="employee-grid">
+
+<section class="directory-grid">
     {% for employee in employees %}
-        <a class="card employee-card" href="{% url 'employee_detail' employee.pk %}">
-            <h2>{{ employee.full_name }}</h2>
-            <p>{{ employee.position }}</p>
-            <span>{{ employee.department }}</span>
-            <small>{{ employee.email }}</small>
-        </a>
+        <article class="directory-card">
+            <a class="directory-avatar" href="{% url 'employee_detail' employee.pk %}">
+                {{ employee.full_name|first }}
+            </a>
+            <div class="directory-info">
+                <a class="directory-name" href="{% url 'employee_detail' employee.pk %}">{{ employee.full_name }}</a>
+                <div class="directory-role">{{ employee.position }}</div>
+                <div class="directory-tag">{{ employee.department }}</div>
+            </div>
+            <button class="directory-phone" type="button" data-copy="{{ employee.phone }}">{{ employee.phone }}</button>
+        </article>
     {% empty %}
         <div class="card">Сотрудники не найдены.</div>
     {% endfor %}
 </section>
+
+<div id="copy-toast" class="copy-toast">Номер скопирован</div>
+{% endblock %}
+{% block scripts %}
+<script>
+document.querySelectorAll('[data-copy]').forEach((button) => {
+    button.addEventListener('click', async () => {
+        await navigator.clipboard.writeText(button.dataset.copy);
+        const toast = document.getElementById('copy-toast');
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 1800);
+    });
+});
+</script>
 {% endblock %}

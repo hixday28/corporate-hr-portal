@@ -147,6 +147,209 @@ th { color: var(--muted); font-size: 13px; }
 .employee-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .employee-card { color: var(--text); }
 .employee-card span, .employee-card small { display: block; color: var(--muted); margin-top: 8px; }
+.directory-hero {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+    margin-bottom: 22px;
+    padding: 28px 32px;
+    border-radius: 16px;
+    color: #fff;
+    background: linear-gradient(90deg, #4f8fc6 0%, #27628f 100%);
+    box-shadow: 0 14px 34px rgba(39, 98, 143, 0.2);
+}
+.directory-hero h1 {
+    margin-bottom: 8px;
+    font-size: clamp(30px, 4vw, 44px);
+    font-weight: 800;
+}
+.directory-hero p {
+    margin: 0;
+    color: rgba(255, 255, 255, 0.86);
+}
+.directory-hero .eyebrow {
+    color: rgba(255, 255, 255, 0.82);
+}
+.directory-import {
+    min-width: max-content;
+    padding: 10px 14px;
+    border-radius: 8px;
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.42);
+    background: rgba(255, 255, 255, 0.12);
+}
+.directory-import:hover {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.2);
+}
+.directory-emergency {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    margin-bottom: 20px;
+    padding: 16px 18px;
+    border: 2px solid #e04444;
+    border-radius: 14px;
+    background: var(--panel);
+    box-shadow: 0 12px 24px rgba(224, 68, 68, 0.1);
+}
+.directory-emergency-badge {
+    min-width: 110px;
+    padding: 8px 12px;
+    border-radius: 10px;
+    color: #fff;
+    text-align: center;
+    background: #e04444;
+}
+.directory-emergency-badge span {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+}
+.directory-emergency-badge b {
+    display: block;
+    font-size: 30px;
+    line-height: 1;
+}
+.directory-emergency-list {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    padding: 4px 0;
+}
+.directory-emergency-item {
+    display: grid;
+    gap: 3px;
+    min-height: 0;
+    padding: 10px 14px;
+    border: 1px solid rgba(224, 68, 68, 0.14);
+    border-radius: 10px;
+    color: var(--text);
+    background: color-mix(in srgb, #fff 80%, #fee2e2);
+    text-align: left;
+    white-space: nowrap;
+}
+.directory-emergency-item span {
+    font-size: 13px;
+    font-weight: 700;
+}
+.directory-emergency-item b {
+    color: #d22f2f;
+    font-size: 13px;
+}
+.directory-controls {
+    display: grid;
+    grid-template-columns: 1fr 280px auto;
+    gap: 12px;
+    margin-bottom: 22px;
+    padding: 16px;
+    border-radius: 12px;
+    background: var(--brand);
+}
+.directory-controls input,
+.directory-controls select {
+    color: #fff;
+    border-color: rgba(255, 255, 255, 0.24);
+    background: rgba(255, 255, 255, 0.12);
+}
+.directory-controls input::placeholder {
+    color: rgba(255, 255, 255, 0.68);
+}
+.directory-controls select option {
+    color: #1f2937;
+}
+.directory-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 16px;
+}
+.directory-card {
+    display: grid;
+    grid-template-columns: 54px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 14px;
+    padding: 18px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--panel);
+    box-shadow: 0 6px 18px rgba(37, 54, 75, 0.06);
+    transition: transform .16s ease, box-shadow .16s ease;
+}
+.directory-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 24px rgba(37, 54, 75, 0.1);
+}
+.directory-avatar {
+    display: grid;
+    place-items: center;
+    width: 54px;
+    height: 54px;
+    border-radius: 14px;
+    color: var(--brand);
+    background: var(--soft);
+    font-weight: 800;
+    font-size: 24px;
+}
+.directory-info {
+    min-width: 0;
+}
+.directory-name {
+    display: block;
+    overflow: hidden;
+    color: var(--text);
+    font-weight: 800;
+    font-size: 15px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.directory-role {
+    overflow: hidden;
+    margin: 3px 0 7px;
+    color: var(--muted);
+    font-size: 12px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.directory-tag {
+    display: inline-flex;
+    padding: 3px 9px;
+    border-radius: 7px;
+    color: var(--brand-dark);
+    background: var(--soft);
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+}
+.directory-phone {
+    min-height: 0;
+    padding: 8px 12px;
+    border: 0;
+    border-radius: 10px;
+    color: var(--brand);
+    background: var(--soft);
+    font-size: 14px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+.copy-toast {
+    position: fixed;
+    left: 50%;
+    bottom: 28px;
+    z-index: 1000;
+    transform: translateX(-50%) translateY(10px);
+    padding: 10px 22px;
+    border-radius: 999px;
+    color: #fff;
+    background: #1f2937;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .18s ease, transform .18s ease;
+}
+.copy-toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+}
 .profile { display: grid; grid-template-columns: 90px 1fr; gap: 22px; }
 .avatar { display: grid; place-items: center; width: 72px; height: 72px; border-radius: 50%; background: var(--soft); color: var(--brand); font-size: 30px; font-weight: 700; }
 dl { display: grid; grid-template-columns: 130px 1fr; gap: 8px 18px; }
@@ -162,6 +365,9 @@ dt { color: var(--muted); }
     .hero-panel, .section-title { flex-direction: column; align-items: flex-start; }
     .quote-box { width: 100%; }
     .cards-grid, .employee-grid, .two-col { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .directory-hero, .directory-emergency { flex-direction: column; align-items: stretch; }
+    .directory-controls { grid-template-columns: 1fr; }
+    .directory-emergency-list { flex-direction: column; }
 }
 @media (max-width: 640px) {
     .page { width: min(100% - 20px, 1160px); }
@@ -169,4 +375,6 @@ dt { color: var(--muted); }
     .topbar { padding: 12px 16px; }
     .card, .hero-panel, .auth-card { padding: 18px; }
     dl { grid-template-columns: 1fr; }
+    .directory-card { grid-template-columns: 48px minmax(0, 1fr); }
+    .directory-phone { grid-column: 1 / -1; width: 100%; }
 }

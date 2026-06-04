@@ -1,8 +1,10 @@
 from __future__ import annotations
 
 import os
+import csv
 from datetime import date, timedelta
 
+from django.conf import settings
 from django.contrib.auth.models import User
 from django.core.management.base import BaseCommand
 from django.utils import timezone
@@ -117,6 +119,22 @@ class Command(BaseCommand):
                     "bio": "Участник корпоративных проектов и внутренних инициатив.",
                 },
             )
+
+        address_book_path = settings.BASE_DIR / "csv_imports" / "address_book_employees.csv"
+        if address_book_path.exists():
+            with address_book_path.open(encoding="utf-8-sig", newline="") as file:
+                for row in csv.DictReader(file):
+                    Employee.objects.update_or_create(
+                        email=row["email"],
+                        defaults={
+                            "full_name": row["full_name"],
+                            "position": row["position"],
+                            "department": row["department"],
+                            "phone": row["phone"],
+                            "hire_date": date.fromisoformat(row["hire_date"]),
+                            "bio": row.get("bio", ""),
+                        },
+                    )
 
         categories = ["company", "hr", "it", "events"]
         for index in range(1, 25):

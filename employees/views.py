@@ -7,6 +7,7 @@ from datetime import date
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
+from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 
 from .forms import EmployeeImportForm
@@ -19,14 +20,32 @@ def employee_list(request):
     department = request.GET.get("department", "").strip()
     employees = Employee.objects.select_related("manager", "user")
     if query:
-        employees = employees.filter(full_name__icontains=query)
+        employees = employees.filter(
+            Q(full_name__icontains=query) |
+            Q(position__icontains=query) |
+            Q(phone__icontains=query)
+        )
     if department:
         employees = employees.filter(department__icontains=department)
+    employees = employees.distinct().order_by("full_name")
     departments = Employee.objects.values_list("department", flat=True).distinct().order_by("department")
+    emergency_contacts = Employee.objects.filter(
+        full_name__in=[
+            "Демкин Илья Борисович",
+            "Паринова Александра Александровна",
+            "Кулешова Анна Андреевна",
+        ],
+    ).order_by("full_name")
     return render(
         request,
         "employees/list.html",
-        {"employees": employees, "departments": departments, "query": query, "department": department},
+        {
+            "employees": employees,
+            "departments": departments,
+            "query": query,
+            "department": department,
+            "emergency_contacts": emergency_contacts,
+        },
     )
 
 
