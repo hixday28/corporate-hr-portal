@@ -39,10 +39,18 @@ SECRET_KEY = os.getenv("SECRET_KEY", "django-insecure-local-dev-key-change-me")
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = env_bool("DEBUG", True)
 
-ALLOWED_HOSTS = env_list("ALLOWED_HOSTS", "127.0.0.1,localhost,89.125.146.2")
+ALLOWED_HOSTS = env_list("ALLOWED_HOSTS", "127.0.0.1,localhost,89.125.146.2,postavte5.ru,www.postavte5.ru")
 if "test" in sys.argv and "testserver" not in ALLOWED_HOSTS:
     ALLOWED_HOSTS.append("testserver")
-CSRF_TRUSTED_ORIGINS = env_list("CSRF_TRUSTED_ORIGINS", "http://89.125.146.2")
+CSRF_TRUSTED_ORIGINS = env_list(
+    "CSRF_TRUSTED_ORIGINS",
+    "http://89.125.146.2,http://postavte5.ru,http://www.postavte5.ru,https://postavte5.ru,https://www.postavte5.ru",
+)
+
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+SECURE_SSL_REDIRECT = env_bool("SECURE_SSL_REDIRECT", False)
+SESSION_COOKIE_SECURE = env_bool("SESSION_COOKIE_SECURE", False)
+CSRF_COOKIE_SECURE = env_bool("CSRF_COOKIE_SECURE", False)
 
 
 # Application definition
