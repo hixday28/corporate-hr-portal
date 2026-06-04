@@ -4,6 +4,7 @@
 <section class="form-page">
     <h1>Добавить задачу в ИПР</h1>
     {% if plan %}
+        <p class="muted">План: {{ plan.goal }}</p>
         <form method="post" class="form card">{% csrf_token %}{{ form.as_p }}<button class="primary" type="submit">Добавить</button></form>
     {% else %}
         <div class="card">У вас пока нет активного плана развития.</div>

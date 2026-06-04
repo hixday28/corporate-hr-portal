@@ -1,0 +1,1139 @@
+PROJECT DOCUMENTATION: corporate-hr-portal
+Версия документации: 2026-06-04
+Формат: plain text, UTF-8
+
+===
+1. ОБЩЕЕ ОПИСАНИЕ
+===
+
+Корпоративный HR-портал — учебный Django-проект по дисциплине «Языки интернет-программирования».
+Проект сделан как MVP внутреннего корпоративного портала для сотрудников компании «Транстелематика»
+и показывает полный цикл клиент-серверной разработки: backend, frontend, база данных, HTTP-формы,
+REST API, авторизация, шаблоны, JavaScript, тесты, Docker и production-деплой.
+
+Назначение проекта:
+- дать сотруднику личный кабинет после входа;
+- показать корпоративные новости;
+- дать доступ к демонстрационному КЭДО;
+- хранить и искать контакты сотрудников в адресной книге;
+- дать новому сотруднику онбординг-страницу;
+- отображать индивидуальный план развития;
+- предоставить REST API и Swagger/OpenAPI;
+- показать работу с базой данных SQLite через Django ORM.
+
+Какие задачи решает:
+- КЭДО: пользователь может создать заявление на отпуск, сохранить его в базе и открыть сформированное заявление;
+- ИПР: сотрудник видит свои планы развития, задачи, навыки, прогресс, может добавить задачу в конкретный план и менять статус задачи;
+- Адресная книга: поиск сотрудников по ФИО, должности, подразделению, email и телефону, фильтр по отделу, быстрые контакты техподдержки, CSV-импорт;
+- Новости: корпоративная лента, первая страница рендерится сервером, следующие записи подгружаются JavaScript через JSON endpoint;
+- Онбординг: статичная корпоративная страница для адаптации новых сотрудников;
+- Админ-панель: управление сотрудниками, новостями, заявками, планами развития, задачами и навыками.
+
+Язык и основные технологии:
+- Python 3.13;
+- Django 6.0.5;
+- Django REST Framework 3.17.1;
+- drf-spectacular для OpenAPI/Swagger;
+- SQLite как учебная база данных;
+- Django Templates, HTML, CSS, JavaScript;
+- Bootstrap через CDN;
+- Gunicorn для production WSGI;
+- WhiteNoise для отдачи статических файлов;
+- Docker и docker-compose;
+- Nginx и Let's Encrypt на VPS.
+
+===
+2. СТЕК ТЕХНОЛОГИЙ
+===
+
+Каждая библиотека из requirements.txt:
+
+asgiref==3.11.1
+--- Низкоуровневая зависимость Django для ASGI/async-совместимости. В проекте нужна Django.
+
+attrs==26.1.0
+--- Вспомогательная библиотека для классов с атрибутами. В проекте приходит транзитивно через инструменты тестирования/locust/jsonschema.
+
+bidict==0.23.1
+--- Двунаправленные словари. В проекте используется транзитивно через python-socketio/locust.
+
+blinker==1.9.0
+--- Сигналы для Flask-экосистемы. В проекте нужна locust-зависимостям.
+
+brotli==1.2.0
+--- Сжатие Brotli. В проекте используется WhiteNoise/инфраструктурой статических файлов для сжатия.
+
+certifi==2026.5.20
+--- Набор корневых SSL-сертификатов. Нужен requests при обращении к внешнему API цитат.
+
+charset-normalizer==3.4.7
+--- Определение кодировки HTTP-ответов. Используется requests.
+
+click==8.4.1
+--- CLI-библиотека. Используется Flask/locust.
+
+ConfigArgParse==1.7.5
+--- Парсинг аргументов и конфигов. Используется locust.
+
+coverage==7.14.1
+--- Измерение покрытия тестами. В проекте указан для запуска coverage.py.
+
+Django==6.0.5
+--- Основной web-фреймворк проекта: модели, ORM, шаблоны, формы, маршруты, авторизация, админка.
+
+djangorestframework==3.17.1
+--- REST API. Используется для serializer/viewset в config/api.py.
+
+drf-spectacular==0.29.0
+--- Генерация OpenAPI-схемы и Swagger UI. Используется в config/urls.py и REST_FRAMEWORK.
+
+Flask==3.1.3
+--- Web-фреймворк, используется locust web UI, не кодом Django-портала напрямую.
+
+flask-cors==6.0.2
+--- CORS для Flask, транзитивно нужен locust web UI.
+
+Flask-Login==0.6.3
+--- Аутентификация во Flask, используется locust web UI.
+
+gevent==25.9.1
+--- Асинхронные greenlet-сценарии. Используется locust для конкурентной нагрузки.
+
+geventhttpclient==2.3.9
+--- Быстрый HTTP-клиент для gevent. Используется locust.
+
+greenlet==3.5.1
+--- Основа gevent, нужна locust.
+
+gunicorn==26.0.0
+--- WSGI-сервер для production-запуска Django. Используется в Dockerfile и systemd на VPS.
+
+h11==0.16.0
+--- HTTP/1.1 протокол, транзитивная зависимость websocket/simple-websocket/locust.
+
+idna==3.18
+--- Работа с интернациональными доменными именами. Используется requests/urllib3.
+
+inflection==0.5.1
+--- Преобразование имен. Используется drf-spectacular при генерации схемы.
+
+iniconfig==2.3.0
+--- Чтение ini-конфигов. Используется pytest.
+
+itsdangerous==2.2.0
+--- Подписи и токены во Flask-экосистеме. Нужно locust.
+
+Jinja2==3.1.6
+--- Шаблонизатор Flask/locust. Django-портал использует Django Templates, а не Jinja2.
+
+jsonschema==4.26.0
+--- Валидация JSON Schema. Используется drf-spectacular.
+
+jsonschema-specifications==2025.9.1
+--- Спецификации для jsonschema, транзитивно нужны drf-spectacular.
+
+locust==2.44.1
+--- Нагрузочное тестирование. Используется locustfile.py.
+
+MarkupSafe==3.0.3
+--- Безопасная разметка для Jinja2/Flask. Нужна locust UI.
+
+msgpack==1.1.2
+--- Бинарная сериализация, транзитивно для locust/gevent.
+
+packaging==26.2
+--- Работа с версиями пакетов. Используется pytest/drf-spectacular/locust.
+
+pluggy==1.6.0
+--- Plugin-система pytest.
+
+psutil==7.2.2
+--- Системные метрики. Используется locust для статистики.
+
+Pygments==2.20.0
+--- Подсветка синтаксиса в pytest/отчетах.
+
+pytest==9.0.3
+--- Альтернативный test runner. Основные тесты проекта написаны на Django TestCase, но pytest есть в окружении.
+
+python-dotenv==1.2.2
+--- Загрузка .env. Используется в config/settings.py через load_dotenv.
+
+python-engineio==4.13.2
+--- Socket.IO низкого уровня для locust web UI.
+
+python-socketio==5.16.2
+--- WebSocket/Socket.IO для locust web UI.
+
+PyYAML==6.0.3
+--- YAML-парсер. Используется drf-spectacular и сопутствующими инструментами.
+
+pyzmq==27.1.0
+--- ZeroMQ, транзитивная зависимость locust.
+
+referencing==0.37.0
+--- Поддержка ссылок JSON Schema. Используется jsonschema.
+
+requests==2.34.2
+--- HTTP-клиент. Используется accounts/views.py для внешнего API цитаты дня.
+
+rpds-py==2026.5.1
+--- Быстрые структуры данных для jsonschema.
+
+simple-websocket==1.1.0
+--- WebSocket для Flask/locust UI.
+
+sqlparse==0.5.5
+--- SQL-парсер. Нужен Django.
+
+uritemplate==4.2.0
+--- URI-шаблоны. Используется drf-spectacular/OpenAPI.
+
+urllib3==2.7.0
+--- HTTP-низкоуровневая библиотека для requests.
+
+websocket-client==1.9.0
+--- WebSocket-клиент для locust/socketio.
+
+Werkzeug==3.1.8
+--- WSGI-инструменты Flask. Нужен locust web UI.
+
+whitenoise==6.12.0
+--- Отдача и сжатие staticfiles без отдельного CDN. Используется в MIDDLEWARE и STORAGES.
+
+wsproto==1.3.2
+--- WebSocket-протокол, транзитивно для simple-websocket.
+
+zope.event==6.2
+--- События для gevent.
+
+zope.interface==8.5
+--- Интерфейсы для gevent.
+
+===
+3. СТРУКТУРА ФАЙЛОВ
+===
+
+Корень проекта:
+- manage.py — стандартная точка входа Django CLI: runserver, migrate, test, collectstatic, seed_demo.
+- requirements.txt — полный список Python-зависимостей.
+- Dockerfile — инструкция сборки Docker-образа Django-приложения.
+- docker-compose.yml — compose-конфигурация сервиса web.
+- locustfile.py — сценарий нагрузочного тестирования.
+- README.md — краткая публичная документация/отчет.
+- LICENSE — MIT-лицензия.
+- .gitignore — исключает .env, db.sqlite3, media, staticfiles, кэши, venv, .DS_Store и IDE-файлы.
+- .env.example — пример production-переменных без секретов.
+- .env — локальный/серверный файл окружения; в Git не добавляется; ожидает DEBUG, SECRET_KEY, ALLOWED_HOSTS, CSRF_TRUSTED_ORIGINS, SECURE_SSL_REDIRECT, SESSION_COOKIE_SECURE, CSRF_COOKIE_SECURE, DEMO_ADMIN_PASSWORD, DEMO_EMPLOYEE_PASSWORD, LOCUST_USERNAME, LOCUST_PASSWORD.
+- db.sqlite3 — локальная SQLite-база; в Git не добавляется.
+- project_documentation.txt — данный подробный файл документации.
+
+config/:
+- __init__.py — делает папку Python-пакетом.
+- settings.py — настройки Django.
+- urls.py — корневые URL-маршруты.
+- api.py — serializers и viewsets REST API.
+- asgi.py — ASGI entrypoint.
+- wsgi.py — WSGI entrypoint для Gunicorn.
+
+accounts/:
+- __init__.py — пакет.
+- apps.py — AccountsConfig.
+- models.py — пустой, потому что используется стандартный django.contrib.auth.models.User.
+- admin.py — пустой, собственные модели не регистрируются.
+- views.py — личный кабинет и цитата дня.
+- urls.py — маршрут главной страницы после входа.
+- tests.py — тесты авторизации и dashboard.
+- management/commands/seed_demo.py — создание демо-пользователей, сотрудников, новостей, заявок и ИПР.
+
+employees/:
+- models.py — модель Employee.
+- admin.py — настройки Django Admin для сотрудников.
+- forms.py — форма загрузки CSV.
+- views.py — адресная книга, карточка сотрудника, CSV-импорт.
+- urls.py — маршруты сотрудников.
+- tests.py — тесты модели, поиска и CSV-импорта.
+- management/commands/import_employees_csv.py — CLI-импорт сотрудников из CSV.
+- migrations/0001_initial.py — миграция таблицы employees_employee.
+
+news/:
+- models.py — модель News.
+- admin.py — админка новостей.
+- views.py — HTML-лента и JSON endpoint.
+- urls.py — маршруты новостей.
+- tests.py — тесты модели и JSON-подгрузки.
+- migrations/0001_initial.py — миграция таблицы news_news.
+
+kedo/:
+- models.py — модель LeaveRequest.
+- admin.py — админка заявлений.
+- forms.py — форма заявления на отпуск.
+- views.py — список демо-документов, создание и просмотр заявления.
+- urls.py — маршруты КЭДО.
+- tests.py — тесты создания заявления и валидации дат.
+- migrations/0001_initial.py — миграция таблицы kedo_leaverequest.
+
+onboarding/:
+- models.py — пустой, раздел статический.
+- admin.py — пустой.
+- views.py — onboarding_index со списком первых шагов.
+- urls.py — маршрут онбординга.
+- tests.py — пустой.
+- migrations/__init__.py — миграций моделей нет.
+
+development/:
+- models.py — Skill, DevelopmentPlan, DevelopmentTask.
+- admin.py — админка навыков, планов, задач, inline-задачи в плане.
+- forms.py — DevelopmentTaskForm.
+- views.py — список ИПР, создание задачи в выбранном плане, смена статуса задачи.
+- urls.py — маршруты ИПР.
+- tests.py — тесты ManyToMany, создания задачи в выбранном плане и смены статуса.
+- migrations/0001_initial.py — миграции таблиц development_skill, development_developmentplan, development_developmenttask и M2M.
+
+templates/:
+- base.html — общий layout, шапка, навигация, тема, подключение CSS/JS.
+- registration/login.html — страница входа.
+- accounts/dashboard.html — личный кабинет.
+- employees/list.html — адресная книга.
+- employees/detail.html — карточка сотрудника.
+- employees/import.html — CSV-импорт сотрудников.
+- news/list.html — лента новостей.
+- kedo/index.html — раздел КЭДО.
+- kedo/leave_form.html — форма заявления на отпуск.
+- kedo/leave_detail.html — сформированное заявление.
+- kedo/no_employee.html — экран отсутствующего профиля сотрудника.
+- onboarding/index.html — онбординг.
+- development/index.html — ИПР, задачи, прогресс.
+- development/task_form.html — форма добавления задачи.
+
+static/:
+- css/styles.css — единый корпоративный стиль, переменные, адаптивность, светлая/темная тема.
+- js/theme.js — переключатель темы и localStorage.
+- js/news.js — infinite scroll новостей через fetch.
+- js/directory.js — копирование контактов в адресной книге.
+- img/transtelematica-logo.svg — локальный SVG-логотип.
+
+csv_imports/:
+- employees_sample.csv — пример CSV для импорта.
+- address_book_employees.csv — большой CSV сотрудников адресной книги.
+
+docs/screenshots/:
+- .gitkeep — пустой каталог для будущих скриншотов.
+
+===
+4. КОНФИГУРАЦИЯ config/
+===
+
+settings.py:
+- BASE_DIR = Path(__file__).resolve().parent.parent — корень проекта. Используется для путей к .env, db.sqlite3, static, media.
+- load_dotenv(BASE_DIR / ".env") — загружает переменные окружения из .env.
+- env_bool(name, default) — переводит строки 1/true/yes/on в bool.
+- env_list(name, default) — разбивает строку через запятую в список.
+- SECRET_KEY = os.getenv("SECRET_KEY", "django-insecure-local-dev-key-change-me") — секрет Django для подписи cookies/CSRF. В production должен быть задан в .env, fallback только для локальной разработки.
+- DEBUG = env_bool("DEBUG", True) — режим отладки. Локально может быть True, на сервере должен быть False.
+- ALLOWED_HOSTS — список допустимых Host-заголовков. Сейчас default включает 127.0.0.1, localhost, 89.125.146.2, postavte5.ru, www.postavte5.ru. В production берется из .env.
+- testserver добавляется в ALLOWED_HOSTS при тестах, потому что Django TestCase использует host testserver.
+- CSRF_TRUSTED_ORIGINS — доверенные origin для POST/CSRF. Нужны домены http/https, особенно при HTTPS через Nginx.
+- SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https") — Django понимает, что исходный запрос был HTTPS, если Nginx проксирует с X-Forwarded-Proto.
+- SECURE_SSL_REDIRECT — редирект HTTP на HTTPS, управляется .env.
+- SESSION_COOKIE_SECURE — session cookie только по HTTPS, управляется .env.
+- CSRF_COOKIE_SECURE — csrf cookie только по HTTPS, управляется .env.
+- if "test" in sys.argv: secure-флаги отключаются в тестах, иначе Django TestClient получает лишние 301-редиректы.
+
+INSTALLED_APPS:
+- django.contrib.admin — Django Admin.
+- django.contrib.auth — стандартные User, permissions, login/logout.
+- django.contrib.contenttypes — типы контента для auth/admin.
+- django.contrib.sessions — хранение сессий.
+- django.contrib.messages — flash-сообщения.
+- django.contrib.staticfiles — работа со static.
+- rest_framework — DRF.
+- drf_spectacular — OpenAPI schema и Swagger UI.
+- accounts — личный кабинет.
+- employees — сотрудники и адресная книга.
+- news — новости.
+- kedo — кадровые заявления.
+- onboarding — онбординг.
+- development — ИПР.
+
+MIDDLEWARE:
+- SecurityMiddleware — security-заголовки и SSL-redirect при включении.
+- WhiteNoiseMiddleware — отдача статических файлов Django/Gunicorn.
+- SessionMiddleware — читает/пишет cookie сессии и django_session.
+- CommonMiddleware — common HTTP features, slash handling.
+- CsrfViewMiddleware — CSRF-проверки для POST-форм.
+- AuthenticationMiddleware — request.user.
+- MessageMiddleware — messages framework.
+- XFrameOptionsMiddleware — защита от clickjacking.
+
+TEMPLATES:
+- BACKEND = DjangoTemplates.
+- DIRS = BASE_DIR / "templates" — глобальная папка шаблонов.
+- APP_DIRS = True — Django также может искать app/templates.
+- context_processors request/auth/messages — request в шаблонах, user, messages.
+
+WSGI_APPLICATION = config.wsgi.application — entrypoint Gunicorn.
+
+DATABASES:
+- ENGINE = django.db.backends.sqlite3.
+- NAME = BASE_DIR / db.sqlite3.
+- Выбрано потому что проект учебный и SQLite проста для запуска без отдельного сервера БД.
+
+AUTH_PASSWORD_VALIDATORS:
+- UserAttributeSimilarityValidator — пароль не должен быть похож на имя.
+- MinimumLengthValidator — минимальная длина.
+- CommonPasswordValidator — запрет популярных паролей.
+- NumericPasswordValidator — пароль не только цифры.
+
+LANGUAGE_CODE = ru-ru — русский язык интерфейса Django.
+TIME_ZONE = Europe/Moscow — московское время.
+USE_I18N = True — включена интернационализация.
+USE_TZ = True — timezone-aware даты.
+
+STATIC_URL = static/ — URL статики.
+STATICFILES_DIRS = [BASE_DIR / "static"] — исходная статика проекта.
+STATIC_ROOT = BASE_DIR / "staticfiles" — куда collectstatic собирает файлы.
+STORAGES.staticfiles.BACKEND = whitenoise.storage.CompressedManifestStaticFilesStorage — manifest и сжатие staticfiles.
+В тестах backend меняется на StaticFilesStorage, чтобы не требовать manifest-файлы.
+MEDIA_URL = media/ и MEDIA_ROOT = BASE_DIR / media — подготовка под загружаемые файлы.
+
+LOGIN_URL = login — куда redirect без авторизации.
+LOGIN_REDIRECT_URL = dashboard — куда отправлять после входа.
+LOGOUT_REDIRECT_URL = login — куда после выхода.
+
+REST_FRAMEWORK:
+- DEFAULT_SCHEMA_CLASS = drf_spectacular.openapi.AutoSchema — OpenAPI-схема через drf-spectacular.
+
+SPECTACULAR_SETTINGS:
+- TITLE = Corporate HR Portal API.
+- DESCRIPTION = Учебный API корпоративного HR-портала.
+- VERSION = 1.0.0.
+
+QUOTE_API_URL = https://api.quotable.io/random — внешний REST API цитаты дня.
+
+urls.py:
+- /admin/ -> admin.site.urls. Django Admin.
+- /login/ -> LoginView с registration/login.html, name=login.
+- /logout/ -> LogoutView, name=logout.
+- / -> include(accounts.urls). Личный кабинет dashboard.
+- /employees/ -> include(employees.urls). Адресная книга, импорт, карточка.
+- /news/ -> include(news.urls). Новости и JSON-feed.
+- /kedo/ -> include(kedo.urls). КЭДО.
+- /onboarding/ -> include(onboarding.urls). Онбординг.
+- /development/ -> include(development.urls). ИПР.
+- /api/ -> DRF DefaultRouter: employees, news, leave-requests, development-plans.
+- /api/schema/ -> SpectacularAPIView, name=schema. OpenAPI JSON/YAML schema.
+- /api/docs/ -> SpectacularSwaggerView, name=swagger-ui. Swagger UI.
+
+api.py:
+- EmployeeSerializer: fields id, full_name, position, department, email, phone, hire_date, manager.
+- NewsSerializer: fields id, title, text, published_at, author_name, category. author_name read_only из author.username.
+- LeaveRequestSerializer: fields id, employee, employee_name, start_date, end_date, vacation_type, comment, status. employee_name read_only.
+- SkillSerializer: fields id, name.
+- DevelopmentTaskSerializer: fields id, plan, title, description, status.
+- DevelopmentPlanSerializer: fields id, employee, goal, description, deadline, status, manager_comment, skills, tasks. skills/tasks вложенные read_only.
+- EmployeeViewSet: ReadOnlyModelViewSet, GET list/retrieve сотрудников.
+- NewsViewSet: ReadOnlyModelViewSet, GET list/retrieve новостей.
+- LeaveRequestViewSet: ModelViewSet, CRUD заявлений.
+- DevelopmentPlanViewSet: ReadOnlyModelViewSet, GET list/retrieve планов.
+
+===
+5. ПРИЛОЖЕНИЕ accounts/
+===
+
+models.py:
+- Собственных моделей нет. Используется стандартный User Django из django.contrib.auth.models.
+- Профиль сотрудника хранится в employees.Employee и связан с User через OneToOneField.
+
+views.py:
+--- get_daily_quote()
+- Делает requests.get(settings.QUOTE_API_URL, timeout=3).
+- Если API отвечает успешно, берет data["content"] и data["author"].
+- Если запрос упал, сработал timeout или пришла HTTP-ошибка, возвращает fallback:
+  "Команда сильнее, когда каждый понимает свою роль." / "HR Portal".
+- Это нужно, чтобы главная страница не ломалась при недоступном внешнем сервисе.
+
+--- dashboard(request)
+- Декоратор @login_required: доступ только после входа.
+- employee = request.user.employee_profile, если профиль привязан.
+- latest_news = News.objects.select_related("author")[:3] — последние три новости с author без N+1.
+- cards — список быстрых переходов: Новости, КЭДО, Онбординг, Адресная книга, ИПР.
+- quote — результат get_daily_quote().
+- Рендерит templates/accounts/dashboard.html.
+- Контекст: employee, cards, latest_news, quote.
+
+urls.py:
+- "" -> dashboard, name=dashboard.
+
+admin.py:
+- Ничего не зарегистрировано, потому что accounts не содержит собственных моделей.
+- Управление User идет через стандартную админку django.contrib.auth.
+
+===
+6. ПРИЛОЖЕНИЕ employees/
+===
+
+models.py: Employee
+- id — AutoField/INTEGER PRIMARY KEY AUTOINCREMENT.
+- full_name: CharField max_length=160, verbose_name "ФИО". Полное имя.
+- position: CharField max_length=120. Должность.
+- department: CharField max_length=120. Отдел/подразделение.
+- email: EmailField unique=True. Корпоративный email и уникальный идентификатор импорта.
+- phone: CharField max_length=40. Телефон/внутренний номер.
+- bio: TextField blank=True. Краткая информация.
+- hire_date: DateField. Дата приема.
+- manager: ForeignKey("self", null=True, blank=True, on_delete=SET_NULL, related_name="team_members"). Самосвязь: у сотрудника может быть руководитель, у руководителя можно получить team_members.
+- user: OneToOneField(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=SET_NULL, related_name="employee_profile"). Связь с Django User. Один пользователь — один профиль сотрудника.
+- Meta.ordering = ["full_name"].
+- __str__ возвращает full_name.
+
+views.py:
+--- normalize_search_text(value)
+- Приводит значение к строке, casefold() для регистронезависимого Unicode-поиска, split/join для нормализации пробелов.
+- Нужен потому что SQLite плохо делает регистронезависимый поиск по кириллице через icontains.
+
+--- normalize_phone(value)
+- Оставляет только цифры.
+- Позволяет искать телефон независимо от пробелов, скобок, + и дефисов.
+
+--- employee_matches_query(employee, query)
+- Сравнивает query с full_name, position, department, email, phone.
+- Текст ищется через normalize_search_text.
+- Телефон ищется через normalize_phone.
+
+--- employee_list(request)
+- @login_required.
+- Читает GET q и department.
+- Базовый queryset: Employee.objects.select_related("manager", "user").
+- Если department задан, фильтрует exact department.
+- Сортирует по full_name.
+- Если q задан, дополнительно фильтрует Python-алгоритмом employee_matches_query.
+- departments — distinct список отделов.
+- emergency_contacts — три фиксированных имени: Демкин Илья Борисович, Паринова Александра Александровна, Кулешова Анна Андреевна. Это быстрый блок техподдержки в адресной книге; имена захардкожены, потому что в MVP это демонстрационный корпоративный блок без отдельной модели SupportContact.
+- employees_count — len(list) или queryset.count().
+- Рендерит employees/list.html.
+
+--- employee_detail(request, pk)
+- @login_required.
+- get_object_or_404(Employee.objects.select_related("manager", "user"), pk=pk).
+- Рендерит карточку сотрудника employees/detail.html.
+
+--- import_employees(request)
+- @login_required.
+- Использует EmployeeImportForm.
+- Ожидаемые CSV-колонки: username, full_name, position, department, email, phone, hire_date, bio.
+- Читает файл как utf-8-sig.
+- csv.DictReader.
+- username берется из row["username"] или email до @.
+- User.objects.get_or_create(username=username).
+- Employee.objects.update_or_create(email=row["email"]) — email является ключом обновления.
+- hire_date парсится date.fromisoformat(row["hire_date"]).
+- Ошибки KeyError/ValueError записываются в report.
+- После импорта messages.success показывает количество обработанных сотрудников.
+
+forms.py:
+- EmployeeImportForm — обычная forms.Form с FileField csv_file.
+- help_text перечисляет колонки CSV.
+
+management/:
+- employees/management/commands/import_employees_csv.py:
+  CLI-команда python manage.py import_employees_csv path/to/file.csv.
+  Импортирует CSV по тем же колонкам.
+  Создает/обновляет User и Employee.
+- accounts/management/commands/seed_demo.py также импортирует csv_imports/address_book_employees.csv и создает демо-данные.
+
+migrations/:
+- employees/migrations/0001_initial.py — создает Employee.
+- accounts миграций моделей нет.
+- Порядок: сначала auth.User от Django, затем employees.Employee может ссылаться на auth.User и self.manager.
+
+===
+7. ПРИЛОЖЕНИЕ news/
+===
+
+models.py: News
+- CATEGORY_CHOICES:
+  company = Компания;
+  hr = HR;
+  it = IT;
+  events = События.
+- title: CharField max_length=180.
+- text: TextField.
+- published_at: DateTimeField.
+- author: ForeignKey(settings.AUTH_USER_MODEL, on_delete=CASCADE, related_name="news_items").
+- category: CharField max_length=40, choices=CATEGORY_CHOICES.
+- Meta.ordering = ["-published_at"].
+- __str__ возвращает title.
+
+views.py:
+--- news_list(request)
+- @login_required.
+- first_page = News.objects.select_related("author")[:6].
+- Рендерит templates/news/list.html.
+- Первые 6 новостей отдаются сервером.
+
+--- news_feed_api(request)
+- @login_required.
+- page_number = request.GET.get("page", 1).
+- Paginator(News.objects.select_related("author"), 6).
+- Возвращает JsonResponse:
+  items: title, text, category display, published_at строкой, author;
+  has_next: bool;
+  next_page: номер следующей страницы или None.
+- Используется static/js/news.js для infinite scroll.
+
+urls.py:
+- "" -> news_list, name=news_list.
+- "api/feed/" -> news_feed_api, name=news_feed_api.
+
+===
+8. ПРИЛОЖЕНИЕ kedo/
+===
+
+models.py: LeaveRequest
+- VACATION_TYPES:
+  annual = Ежегодный оплачиваемый;
+  unpaid = Без сохранения заработной платы;
+  study = Учебный отпуск;
+  sick = Больничный.
+- STATUS_CHOICES:
+  draft = Черновик;
+  sent = Отправлено;
+  approved = Согласовано;
+  rejected = Отклонено.
+- employee: ForeignKey(Employee, on_delete=CASCADE, related_name="leave_requests").
+- start_date: DateField.
+- end_date: DateField.
+- vacation_type: CharField max_length=30, choices=VACATION_TYPES.
+- comment: TextField blank=True.
+- status: CharField max_length=20, choices=STATUS_CHOICES, default="sent".
+- created_at: DateTimeField auto_now_add=True.
+- Meta.ordering = ["-created_at"].
+- __str__ возвращает сотрудника и период.
+- Логика статусов простая: заявка создается в status="sent", изменение статуса возможно через админку/API.
+
+views.py:
+--- kedo_index(request)
+- @login_required.
+- employee = request.user.employee_profile.
+- leave_requests = LeaveRequest.objects.filter(employee=employee) или none().
+- documents — список карточек захардкожен в Python-коде:
+  Заявление на отпуск, удаленная работа, справка, изменение персональных данных.
+- Это сделано для MVP, потому что реальные типы КЭДО-документов не моделируются отдельной таблицей.
+- Рендерит templates/kedo/index.html.
+
+--- leave_create(request)
+- @login_required.
+- Если employee отсутствует, рендерит kedo/no_employee.html.
+- Создает LeaveRequestForm.
+- При POST и валидной форме: form.save(commit=False), employee = текущий employee, save(), redirect("leave_detail", pk=...).
+- CSRF-защита обеспечена middleware и {% csrf_token %}.
+
+--- leave_detail(request, pk)
+- @login_required.
+- get_object_or_404(LeaveRequest, pk=pk, employee=employee).
+- Фильтр по employee защищает от просмотра чужих заявок через подбор id.
+- Рендерит kedo/leave_detail.html.
+
+forms.py: LeaveRequestForm
+- ModelForm для LeaveRequest.
+- fields: start_date, end_date, vacation_type, comment.
+- DateInput type=date для дат.
+- Textarea rows=4 для comment.
+- clean(): если end_date < start_date, ValidationError "Дата окончания не может быть раньше даты начала."
+
+===
+9. ПРИЛОЖЕНИЕ onboarding/
+===
+
+views.py:
+--- onboarding_index(request)
+- @login_required.
+- steps — список первых шагов захардкожен:
+  получить пропуск/почту, познакомиться с руководителем, заполнить профиль, изучить ИБ, согласовать ИПР.
+- Захардкожено потому что MVP-раздел онбординга не требует отдельной CMS-модели.
+- Рендерит onboarding/index.html.
+
+models.py/admin.py:
+- Пустые, потому что данные статичны.
+
+urls.py:
+- "" -> onboarding_index, name=onboarding.
+
+===
+10. ПРИЛОЖЕНИЕ development/
+===
+
+models.py:
+--- Skill
+- name: CharField max_length=100 unique=True.
+- Meta.ordering = ["name"].
+- __str__ возвращает name.
+
+--- DevelopmentPlan
+- STATUS_CHOICES:
+  planned = Запланирован;
+  active = В работе;
+  completed = Завершен.
+- employee: ForeignKey(Employee, on_delete=CASCADE, related_name="development_plans").
+- goal: CharField max_length=180.
+- description: TextField.
+- deadline: DateField.
+- status: CharField max_length=20, choices=STATUS_CHOICES, default="active".
+- manager_comment: TextField blank=True.
+- skills: ManyToManyField(Skill, blank=True, related_name="plans").
+- Meta.ordering = ["deadline"].
+- __str__ = employee + goal.
+
+--- DevelopmentTask
+- STATUS_CHOICES:
+  todo = К выполнению;
+  progress = В процессе;
+  done = Выполнено.
+- plan: ForeignKey(DevelopmentPlan, on_delete=CASCADE, related_name="tasks").
+- title: CharField max_length=160.
+- description: TextField blank=True.
+- status: CharField max_length=20, choices=STATUS_CHOICES, default="todo".
+- Meta.ordering = ["id"].
+- __str__ возвращает title.
+
+views.py:
+--- development_index(request)
+- @login_required.
+- Берет employee текущего пользователя.
+- plans = DevelopmentPlan.objects.filter(employee=employee).prefetch_related("skills", "tasks").
+- Для каждого плана формирует plans_data:
+  plan, tasks, total, done, progress.
+- progress = int(done / total * 100) если задачи есть, иначе 0.
+- Передает task_status_choices = DevelopmentTask.STATUS_CHOICES.
+- Рендерит development/index.html.
+- Показывает только планы текущего сотрудника.
+
+--- task_create(request, plan_id)
+- @login_required.
+- get_object_or_404(DevelopmentPlan, pk=plan_id, employee=employee).
+- Это исправляет прежнее ограничение: раньше функция брала первый план сотрудника через .first(), теперь задача добавляется именно в выбранный план.
+- При POST валидная DevelopmentTaskForm сохраняется с task.plan = plan.
+- Редирект на development_index.
+
+--- task_status_update(request, pk)
+- @login_required.
+- get_object_or_404(DevelopmentTask, pk=pk, plan__employee=employee).
+- Защищает от изменения чужих задач.
+- При POST берет request.POST["status"].
+- Если статус входит в dict(DevelopmentTask.STATUS_CHOICES), сохраняет.
+- Редирект на development_index.
+
+forms.py:
+- DevelopmentTaskForm — ModelForm для DevelopmentTask.
+- fields: title, description, status.
+- description виджет Textarea rows=3.
+
+===
+11. ШАБЛОНЫ templates/
+===
+
+base.html:
+- extends: нет, базовый layout.
+- blocks: title, content, scripts.
+- Загружает static.
+- Подключает Bootstrap CDN, static/css/styles.css, static/js/theme.js.
+- Использует user.is_authenticated для показа навигации.
+- URL names: dashboard, news_list, kedo_index, onboarding, employee_list, development_index, swagger-ui, logout.
+- Использует messages.
+
+registration/login.html:
+- extends base.html.
+- block title: Вход.
+- Контекст: form из Django LoginView.
+- Использует form.non_field_errors, form.username, form.password.
+- POST защищен {% csrf_token %}.
+
+accounts/dashboard.html:
+- extends base.html.
+- Контекст: employee, user, quote, cards, latest_news.
+- Показывает приветствие, должность/отдел, цитату, карточки переходов и последние новости.
+
+employees/list.html:
+- extends base.html, load static.
+- Контекст: employees, departments, query, department, emergency_contacts, employees_count.
+- Показывает heading, счетчики, быстрые контакты техподдержки, форму поиска, таблицу сотрудников.
+- block scripts подключает static/js/directory.js.
+
+employees/detail.html:
+- extends base.html.
+- Контекст: employee.
+- Показывает ФИО, должность, отдел, bio, email, телефон, дату приема, руководителя.
+
+employees/import.html:
+- extends base.html.
+- Контекст: form, report.
+- Форма multipart/form-data с CSRF.
+- Показывает отчет импорта.
+
+news/list.html:
+- extends base.html, load static.
+- Контекст: initial_news.
+- Рендерит первые новости.
+- block scripts подключает static/js/news.js.
+
+kedo/index.html:
+- extends base.html.
+- Контекст: documents, leave_requests.
+- Рендерит карточки документов. Карточки display:flex; flex-direction:column, кнопки обернуты в div margin-top:auto; padding-top:16px, чтобы кнопки были на одном уровне.
+- Рендерит таблицу заявлений.
+
+kedo/leave_form.html:
+- extends base.html.
+- Контекст: form.
+- POST с CSRF.
+
+kedo/leave_detail.html:
+- extends base.html.
+- Контекст: leave_request.
+- Показывает сформированное заявление.
+
+kedo/no_employee.html:
+- extends base.html.
+- Сообщает, что профиль сотрудника не найден.
+
+onboarding/index.html:
+- extends base.html.
+- Контекст: steps.
+- Показывает описание компании, направления, HR, техподдержку, первые шаги и полезные ссылки.
+
+development/index.html:
+- extends base.html.
+- Контекст: plans_data, task_status_choices.
+- Для каждого item показывает item.plan, item.tasks, прогресс item.done/item.total/item.progress.
+- Кнопка "+ Добавить задачу" внутри каждой card ведет на development_task_create item.plan.pk.
+- Статус задачи меняется select-формой POST на development_task_status.
+
+development/task_form.html:
+- extends base.html.
+- Контекст: form, plan.
+- Показывает название плана.
+- POST с CSRF.
+
+===
+12. СТАТИКА static/
+===
+
+styles.css:
+- CSS-переменные :root:
+  --bg — общий фон;
+  --panel — фон карточек/панелей;
+  --panel-strong — усиленный фон таблиц/шапок;
+  --text — основной текст;
+  --muted — вторичный текст;
+  --border — границы;
+  --brand — основной синий брендовый цвет;
+  --brand-2 — второй голубой брендовый цвет;
+  --brand-dark — темный брендовый;
+  --accent — акцент;
+  --danger — красный для техподдержки/важного;
+  --soft — мягкий фон;
+  --success-soft — мягкий зеленый;
+  --shadow — тень;
+  --radius — радиус 8px.
+- [data-theme="dark"] переопределяет переменные для темной темы.
+- .topbar — sticky-шапка.
+- .brand img — логотип Транстелематика.
+- .nav — навигация.
+- .page — контейнер страницы.
+- .card — базовая карточка.
+- .primary — основная синяя кнопка.
+- .secondary — вторичная кнопка.
+- .small — компактная кнопка.
+- .pill — бейдж.
+- .chips — список бейджей.
+- .cards-grid — сетка 5 колонок на desktop.
+- .section-title — заголовок секции с действием справа.
+- .auth-card, .form, input/select/textarea — формы.
+- .news-feed, .news-card — новости.
+- .table-wrap/table/th/td — таблицы.
+- .directory-* — адресная книга: heading, summary, support, search, table, row, avatar, contacts.
+- .copy-toast — всплывающее уведомление копирования.
+- .profile, .avatar, dl — карточка сотрудника.
+- @media max-width 1040/760/520 — адаптивность для планшета/телефона.
+
+theme.js:
+- Читает localStorage key hr-portal-theme.
+- Ставит document.documentElement.dataset.theme.
+- Кнопка #theme-toggle переключает light/dark.
+- Текст кнопки меняется "Темная"/"Светлая".
+
+news.js:
+- Находит #news-feed и #feed-sentinel.
+- IntersectionObserver при прокрутке вызывает /news/api/feed/?page=N.
+- Добавляет article.card.news-card.
+- Обновляет hasNext и nextPage.
+
+directory.js:
+- Находит все [data-copy].
+- Копирует значение через navigator.clipboard или fallback input+execCommand.
+- Показывает #copy-toast.
+
+transtelematica-logo.svg:
+- Локальный SVG-логотип, чтобы не зависеть от внешних изображений.
+
+===
+13. ИНФРАСТРУКТУРА
+===
+
+Dockerfile:
+- FROM python:3.13-slim — легкий Python 3.13 образ.
+- ENV PYTHONDONTWRITEBYTECODE=1 — не писать .pyc.
+- ENV PYTHONUNBUFFERED=1 — stdout/stderr без буферизации.
+- WORKDIR /app — рабочая директория контейнера.
+- COPY requirements.txt . — копирует зависимости отдельно для Docker cache.
+- RUN pip install --no-cache-dir -r requirements.txt — ставит зависимости без pip cache.
+- COPY . . — копирует проект.
+- RUN python manage.py collectstatic --noinput — собирает статику при сборке образа.
+- EXPOSE 8000 — документирует порт.
+- CMD sh -c "python manage.py migrate && python manage.py seed_demo && gunicorn ..." — при старте применяет миграции, создает демо-данные и запускает Gunicorn.
+
+docker-compose.yml:
+- service web — единственный сервис приложения.
+- build: . — сборка из Dockerfile.
+- container_name: hr_portal_web.
+- ports: 8000:8000.
+- volumes: .:/app — bind mount проекта в контейнер.
+- env_file: .env — переменные окружения.
+- environment DJANGO_SETTINGS_MODULE=config.settings.
+
+.env production:
+- DEBUG=False.
+- SECRET_KEY=<случайный длинный секрет>.
+- ALLOWED_HOSTS=postavte5.ru,www.postavte5.ru,89.125.146.2,localhost,127.0.0.1.
+- CSRF_TRUSTED_ORIGINS=https://postavte5.ru,https://www.postavte5.ru,http://postavte5.ru,http://www.postavte5.ru,http://89.125.146.2.
+- SECURE_SSL_REDIRECT=True.
+- SESSION_COOKIE_SECURE=True.
+- CSRF_COOKIE_SECURE=True.
+- DEMO_ADMIN_PASSWORD и DEMO_EMPLOYEE_PASSWORD для seed_demo.
+- LOCUST_USERNAME и LOCUST_PASSWORD для locustfile.py.
+
+На текущем VPS проект фактически запущен через systemd + Gunicorn + Nginx + Let's Encrypt, а Dockerfile/docker-compose подготовлены для альтернативного запуска.
+
+===
+14. REST API
+===
+
+Базовый путь: /api/
+Swagger UI: /api/docs/
+OpenAPI schema: /api/schema/
+
+Таблица эндпоинтов:
+| Метод | URL | ViewSet | Доступные операции | Аутентификация |
+| GET | /api/employees/ | EmployeeViewSet | list | DRF default; явные permission_classes не заданы |
+| GET | /api/employees/{id}/ | EmployeeViewSet | retrieve | DRF default; явные permission_classes не заданы |
+| GET | /api/news/ | NewsViewSet | list | DRF default; явные permission_classes не заданы |
+| GET | /api/news/{id}/ | NewsViewSet | retrieve | DRF default; явные permission_classes не заданы |
+| GET | /api/leave-requests/ | LeaveRequestViewSet | list | DRF default; явные permission_classes не заданы |
+| POST | /api/leave-requests/ | LeaveRequestViewSet | create | DRF default; явные permission_classes не заданы |
+| GET | /api/leave-requests/{id}/ | LeaveRequestViewSet | retrieve | DRF default; явные permission_classes не заданы |
+| PUT | /api/leave-requests/{id}/ | LeaveRequestViewSet | update | DRF default; явные permission_classes не заданы |
+| PATCH | /api/leave-requests/{id}/ | LeaveRequestViewSet | partial_update | DRF default; явные permission_classes не заданы |
+| DELETE | /api/leave-requests/{id}/ | LeaveRequestViewSet | destroy | DRF default; явные permission_classes не заданы |
+| GET | /api/development-plans/ | DevelopmentPlanViewSet | list | DRF default; явные permission_classes не заданы |
+| GET | /api/development-plans/{id}/ | DevelopmentPlanViewSet | retrieve | DRF default; явные permission_classes не заданы |
+
+Ресурсы и поля:
+- employees: id, full_name, position, department, email, phone, hire_date, manager.
+- news: id, title, text, published_at, author_name, category.
+- leave-requests: id, employee, employee_name, start_date, end_date, vacation_type, comment, status.
+- development-plans: id, employee, goal, description, deadline, status, manager_comment, skills[{id,name}], tasks[{id,plan,title,description,status}].
+
+Методы:
+- ReadOnlyModelViewSet: GET list/retrieve.
+- ModelViewSet для LeaveRequest: GET/POST/PUT/PATCH/DELETE.
+
+Важное ограничение:
+- В API не заданы permission_classes и фильтрация по текущему пользователю.
+- Это значит, что при изменении DEFAULT_PERMISSION_CLASSES или при доступе без ограничений API может быть слишком открытым.
+- Для production нужно добавить IsAuthenticated и object-level permissions, особенно для LeaveRequest.
+
+===
+15. АУТЕНТИФИКАЦИЯ И БЕЗОПАСНОСТЬ
+===
+
+Login/logout:
+- /login/ использует стандартный django.contrib.auth.views.LoginView.
+- Шаблон: templates/registration/login.html.
+- /logout/ использует стандартный LogoutView.
+- После входа redirect на LOGIN_REDIRECT_URL = dashboard.
+- После выхода redirect на login.
+
+@login_required:
+- accounts.views.dashboard.
+- employees.views.employee_list.
+- employees.views.employee_detail.
+- employees.views.import_employees.
+- news.views.news_list.
+- news.views.news_feed_api.
+- kedo.views.kedo_index.
+- kedo.views.leave_create.
+- kedo.views.leave_detail.
+- onboarding.views.onboarding_index.
+- development.views.development_index.
+- development.views.task_create.
+- development.views.task_status_update.
+Без авторизации пользователь получает redirect на /login/?next=...
+
+CSRF:
+- CsrfViewMiddleware включен.
+- Все HTML POST-формы содержат {% csrf_token %}: login, logout, CSV import, leave form, task form, task status select.
+- AJAX news endpoint GET, CSRF не нужен.
+
+Сессии:
+- django.contrib.sessions включен.
+- SessionMiddleware хранит session key в cookie.
+- Данные сессий хранятся в SQLite-таблице django_session.
+
+Production security:
+- На VPS включены HTTPS, SECURE_SSL_REDIRECT=True, SESSION_COOKIE_SECURE=True, CSRF_COOKIE_SECURE=True.
+- В локальном режиме эти флаги могут быть False для удобства разработки.
+- SECURE_PROXY_SSL_HEADER настроен для Nginx.
+
+Что остается улучшить:
+- нет rate limiting на login;
+- нет отдельной token/JWT-auth для API;
+- API permissions явно не ограничены;
+- SECRET_KEY должен храниться только в .env;
+- DEBUG должен быть False на production;
+- стоит добавить HSTS после полной уверенности в HTTPS.
+
+===
+16. БАЗА ДАННЫХ
+===
+
+SQLite:
+- Файл: db.sqlite3 в корне проекта.
+- Плюсы: простая локальная разработка, не нужен отдельный сервер БД, удобно для учебного проекта.
+- Минусы: слабая конкурентная запись, не лучший вариант для production, ограниченная масштабируемость.
+
+Схема собственных таблиц проекта:
+
+employees_employee:
+- id integer primary key autoincrement.
+- full_name varchar(160) not null.
+- position varchar(120) not null.
+- department varchar(120) not null.
+- email varchar(254) not null unique.
+- phone varchar(40) not null.
+- bio text not null.
+- hire_date date not null.
+- manager_id bigint null references employees_employee(id).
+- user_id integer null unique references auth_user(id).
+- index employees_employee_manager_id_...
+
+news_news:
+- id integer primary key autoincrement.
+- title varchar(180) not null.
+- text text not null.
+- published_at datetime not null.
+- category varchar(40) not null.
+- author_id integer not null references auth_user(id).
+- index news_news_author_id_...
+
+kedo_leaverequest:
+- id integer primary key autoincrement.
+- start_date date not null.
+- end_date date not null.
+- vacation_type varchar(30) not null.
+- comment text not null.
+- status varchar(20) not null.
+- created_at datetime not null.
+- employee_id bigint not null references employees_employee(id).
+- index kedo_leaverequest_employee_id_...
+
+development_skill:
+- id integer primary key autoincrement.
+- name varchar(100) not null unique.
+
+development_developmentplan:
+- id integer primary key autoincrement.
+- goal varchar(180) not null.
+- description text not null.
+- deadline date not null.
+- status varchar(20) not null.
+- manager_comment text not null.
+- employee_id bigint not null references employees_employee(id).
+- index development_developmentplan_employee_id_...
+
+development_developmentplan_skills:
+- id integer primary key autoincrement.
+- developmentplan_id bigint not null references development_developmentplan(id).
+- skill_id bigint not null references development_skill(id).
+- unique index developmentplan_id + skill_id.
+
+development_developmenttask:
+- id integer primary key autoincrement.
+- title varchar(160) not null.
+- description text not null.
+- status varchar(20) not null.
+- plan_id bigint not null references development_developmentplan(id).
+- index development_developmenttask_plan_id_...
+
+Стандартные таблицы Django:
+- auth_user, auth_group, auth_permission, django_content_type, django_session, django_admin_log, django_migrations.
+
+Django ORM примеры из кода:
+- Employee.objects.select_related("manager", "user") — подтянуть FK/OneToOne одним запросом.
+- News.objects.select_related("author") — избежать отдельного запроса на автора каждой новости.
+- DevelopmentPlan.objects.filter(employee=employee).prefetch_related("skills", "tasks") — подтянуть ManyToMany skills и reverse FK tasks отдельными оптимизированными запросами.
+- LeaveRequest.objects.filter(employee=employee) — показать только заявки текущего сотрудника.
+- Employee.objects.update_or_create(email=row["email"], defaults={...}) — CSV-импорт обновляет существующих сотрудников по email.
+
+===
+17. НАГРУЗОЧНОЕ ТЕСТИРОВАНИЕ locustfile.py
+===
+
+HRPortalUser:
+- Наследуется от HttpUser.
+- wait_time = between(1, 3) — пауза пользователя между запросами 1-3 секунды.
+
+on_start:
+- GET /login/.
+- Из HTML вытаскивает csrfmiddlewaretoken.
+- POST /login/ с username/password из переменных LOCUST_USERNAME/LOCUST_PASSWORD.
+- Referer ставится self.host + /login/.
+
+Задачи:
+- @task(2) news_page: GET /news/. Вес 2, выполняется чаще.
+- @task(1) news_feed: GET /news/api/feed/?page=1. Вес 1.
+- @task(1) login_page: GET /login/. Вес 1.
+
+Как запустить:
+- Локально: locust -f locustfile.py --host=http://127.0.0.1:8000
+- Через переменные: LOCUST_USERNAME=admin LOCUST_PASSWORD=admin12345 locust -f locustfile.py --host=https://postavte5.ru
+- Затем открыть web UI Locust обычно на http://localhost:8089.
+
+===
+18. ИЗВЕСТНЫЕ ОГРАНИЧЕНИЯ И ЧТО МОЖНО УЛУЧШИТЬ
+===
+
+- SQLite заменить на PostgreSQL для production: транзакции, конкурентная запись, резервные копии, расширяемость.
+- Nginx уже используется на VPS, но Docker-compose описывает только web-сервис; можно добавить отдельный nginx service для контейнерного production.
+- API permissions явно не настроены: нужно добавить IsAuthenticated и object-level проверки, особенно для leave-requests.
+- LeaveRequestViewSet сейчас не фильтрует заявки по текущему сотруднику.
+- DevelopmentPlanViewSet read-only, но тоже не фильтрует по текущему сотруднику.
+- KEDO documents и onboarding steps захардкожены в Python; можно вынести в модели/админку.
+- Emergency contacts в адресной книге захардкожены по ФИО; можно сделать модель SupportContact.
+- task_create уже исправлен: задача создается по plan_id. Раньше было ограничение с первым планом.
+- Нет полноценной системы ролей HR/руководитель/сотрудник.
+- Нет email-уведомлений по заявкам.
+- Нет rate limiting на login.
+- Нет HSTS-настроек.
+- Нет отдельной frontend-сборки; это плюс для учебного проекта, но ограничение для сложного UI.
+- Тесты есть и покрывают основные модели/views, но можно расширить покрытие API permissions, Swagger, Docker healthcheck и админку.
+- DEBUG должен быть False в production; сейчас управляется .env.
+- SESSION_COOKIE_SECURE/CSRF_COOKIE_SECURE/SECURE_SSL_REDIRECT должны быть True в production; сейчас управляются .env и включены на HTTPS-сервере.
+
+===
+19. ИТОГ
+===
+
+Проект является полноценным учебным MVP корпоративного HR-портала. Он демонстрирует Django Templates,
+модели, формы, ORM, авторизацию, CSRF, REST API, Swagger, CSV-импорт, JavaScript-подгрузку данных,
+темную тему, Docker-инфраструктуру, Gunicorn/Nginx production-запуск и базовые тесты.
