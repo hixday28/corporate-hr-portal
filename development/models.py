@@ -1,8 +1,10 @@
 from django.db import models
+
+from config.models import SoftDeleteModel
 from employees.models import Employee
 
 
-class Skill(models.Model):
+class Skill(SoftDeleteModel):
     name = models.CharField("Навык", max_length=100, unique=True)
 
     class Meta:
@@ -14,7 +16,7 @@ class Skill(models.Model):
         return self.name
 
 
-class DevelopmentPlan(models.Model):
+class DevelopmentPlan(SoftDeleteModel):
     STATUS_CHOICES = [
         ("planned", "Запланирован"),
         ("active", "В работе"),
@@ -24,7 +26,7 @@ class DevelopmentPlan(models.Model):
     employee = models.ForeignKey(
         Employee,
         verbose_name="Сотрудник",
-        on_delete=models.CASCADE,
+        on_delete=models.PROTECT,
         related_name="development_plans",
     )
     goal = models.CharField("Цель развития", max_length=180)
@@ -43,7 +45,7 @@ class DevelopmentPlan(models.Model):
         return f"{self.employee}: {self.goal}"
 
 
-class DevelopmentTask(models.Model):
+class DevelopmentTask(SoftDeleteModel):
     STATUS_CHOICES = [
         ("todo", "К выполнению"),
         ("progress", "В процессе"),
@@ -53,7 +55,7 @@ class DevelopmentTask(models.Model):
     plan = models.ForeignKey(
         DevelopmentPlan,
         verbose_name="План развития",
-        on_delete=models.CASCADE,
+        on_delete=models.PROTECT,
         related_name="tasks",
     )
     title = models.CharField("Название задачи", max_length=160)

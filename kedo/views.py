@@ -10,7 +10,9 @@ from .models import LeaveRequest
 @login_required
 def kedo_index(request):
     employee = getattr(request.user, "employee_profile", None)
-    leave_requests = LeaveRequest.objects.filter(employee=employee) if employee else LeaveRequest.objects.none()
+    if employee and employee.is_deleted:
+        employee = None
+    leave_requests = LeaveRequest.objects.filter(employee=employee, is_deleted=False) if employee else LeaveRequest.objects.none()
     documents = [
         ("Заявление на отпуск", "leave_create", "Оформить отпуск и сохранить заявку в базе"),
         ("Заявление на удаленную работу", None, "Демонстрационная карточка кадрового сервиса"),
@@ -23,7 +25,7 @@ def kedo_index(request):
 @login_required
 def leave_create(request):
     employee = getattr(request.user, "employee_profile", None)
-    if employee is None:
+    if employee is None or employee.is_deleted:
         return render(request, "kedo/no_employee.html")
     form = LeaveRequestForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
@@ -37,5 +39,7 @@ def leave_create(request):
 @login_required
 def leave_detail(request, pk: int):
     employee = getattr(request.user, "employee_profile", None)
-    leave_request = get_object_or_404(LeaveRequest, pk=pk, employee=employee)
+    if employee and employee.is_deleted:
+        employee = None
+    leave_request = get_object_or_404(LeaveRequest, pk=pk, employee=employee, is_deleted=False)
     return render(request, "kedo/leave_detail.html", {"leave_request": leave_request})

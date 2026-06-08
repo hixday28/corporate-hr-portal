@@ -40,14 +40,15 @@ def employee_matches_query(employee: Employee, query: str) -> bool:
 def employee_list(request):
     query = request.GET.get("q", "").strip()
     department = request.GET.get("department", "").strip()
-    employees = Employee.objects.select_related("manager", "user")
+    employees = Employee.objects.filter(is_deleted=False).select_related("manager", "user")
     if department:
         employees = employees.filter(department=department)
     employees = employees.order_by("full_name")
     if query:
         employees = [employee for employee in employees if employee_matches_query(employee, query)]
-    departments = Employee.objects.values_list("department", flat=True).distinct().order_by("department")
+    departments = Employee.objects.filter(is_deleted=False).values_list("department", flat=True).distinct().order_by("department")
     emergency_contacts = Employee.objects.filter(
+        is_deleted=False,
         full_name__in=[
             "Демкин Илья Борисович",
             "Паринова Александра Александровна",
@@ -70,7 +71,7 @@ def employee_list(request):
 
 @login_required
 def employee_detail(request, pk: int):
-    employee = get_object_or_404(Employee.objects.select_related("manager", "user"), pk=pk)
+    employee = get_object_or_404(Employee.objects.filter(is_deleted=False).select_related("manager", "user"), pk=pk)
     return render(request, "employees/detail.html", {"employee": employee})
 
 

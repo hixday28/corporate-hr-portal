@@ -1,8 +1,11 @@
 from django.db import models
+from django.utils import timezone
+
+from config.models import SoftDeleteModel
 from employees.models import Employee
 
 
-class LeaveRequest(models.Model):
+class LeaveRequest(SoftDeleteModel):
     VACATION_TYPES = [
         ("annual", "Ежегодный оплачиваемый"),
         ("unpaid", "Без сохранения заработной платы"),
@@ -20,7 +23,7 @@ class LeaveRequest(models.Model):
     employee = models.ForeignKey(
         Employee,
         verbose_name="Сотрудник",
-        on_delete=models.CASCADE,
+        on_delete=models.PROTECT,
         related_name="leave_requests",
     )
     start_date = models.DateField("Дата начала")
@@ -29,6 +32,7 @@ class LeaveRequest(models.Model):
     comment = models.TextField("Комментарий", blank=True)
     status = models.CharField("Статус", max_length=20, choices=STATUS_CHOICES, default="sent")
     created_at = models.DateTimeField("Дата создания", auto_now_add=True)
+    updated_at = models.DateTimeField("Дата обновления", auto_now=True)
 
     class Meta:
         ordering = ["-created_at"]
@@ -37,5 +41,11 @@ class LeaveRequest(models.Model):
 
     def __str__(self) -> str:
         return f"{self.employee} с {self.start_date} по {self.end_date}"
+
+    @property
+    def request_number(self) -> str:
+        year = self.created_at.year if self.created_at else timezone.localdate().year
+        number = self.pk or 0
+        return f"REQ-{year}-{number:04d}"
 
 # Create your models here.

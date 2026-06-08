@@ -70,4 +70,18 @@ class DevelopmentPlanTests(TestCase):
         task.refresh_from_db()
         self.assertEqual(task.status, "done")
 
+    def test_soft_deleted_task_is_hidden_from_development_index(self):
+        plan = DevelopmentPlan.objects.create(
+            employee=self.employee,
+            goal="План",
+            description="Описание",
+            deadline=date(2026, 12, 1),
+        )
+        task = DevelopmentTask.objects.create(plan=plan, title="Скрытая задача", status="todo")
+        task.soft_delete()
+        self.client.login(username="student", password="Student123!")
+        response = self.client.get(reverse("development_index"))
+        self.assertContains(response, "План")
+        self.assertNotContains(response, "Скрытая задача")
+
 # Create your tests here.

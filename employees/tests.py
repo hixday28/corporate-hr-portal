@@ -60,4 +60,10 @@ class EmployeeTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertTrue(Employee.objects.filter(email="petrov@example.com").exists())
 
+    def test_soft_deleted_employee_is_hidden_from_list(self):
+        self.employee.soft_delete()
+        self.client.login(username="student", password="Student123!")
+        response = self.client.get(reverse("employee_list"))
+        self.assertNotContains(response, "Иванов Иван Иванович")
+
 # Create your tests here.

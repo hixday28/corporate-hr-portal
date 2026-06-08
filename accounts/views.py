@@ -27,7 +27,9 @@ def get_daily_quote() -> dict[str, str]:
 @login_required
 def dashboard(request):
     employee = getattr(request.user, "employee_profile", None)
-    latest_news = News.objects.select_related("author")[:3]
+    if employee and employee.is_deleted:
+        employee = None
+    latest_news = News.objects.filter(is_deleted=False).select_related("author")[:3]
     cards = [
         ("Новости", "news_list", "Свежие объявления компании"),
         ("КЭДО", "kedo_index", "Заявления и кадровые документы"),

@@ -427,15 +427,15 @@ urls.py:
 
 api.py:
 - EmployeeSerializer: fields id, full_name, position, department, email, phone, hire_date, manager.
-- NewsSerializer: fields id, title, text, published_at, author_name, category. author_name read_only из author.username.
-- LeaveRequestSerializer: fields id, employee, employee_name, start_date, end_date, vacation_type, comment, status. employee_name read_only.
+- NewsSerializer: fields id, title, text, published_at, author_name, category. author_name вычисляется безопасно: если author отсутствует, возвращается "Система".
+- LeaveRequestSerializer: fields id, request_number, employee, employee_name, start_date, end_date, vacation_type, comment, status, created_at, updated_at. employee_name и request_number read_only.
 - SkillSerializer: fields id, name.
 - DevelopmentTaskSerializer: fields id, plan, title, description, status.
 - DevelopmentPlanSerializer: fields id, employee, goal, description, deadline, status, manager_comment, skills, tasks. skills/tasks вложенные read_only.
-- EmployeeViewSet: ReadOnlyModelViewSet, GET list/retrieve сотрудников.
-- NewsViewSet: ReadOnlyModelViewSet, GET list/retrieve новостей.
-- LeaveRequestViewSet: ModelViewSet, CRUD заявлений.
-- DevelopmentPlanViewSet: ReadOnlyModelViewSet, GET list/retrieve планов.
+- EmployeeViewSet: ReadOnlyModelViewSet, GET list/retrieve сотрудников, отдает только is_deleted=False.
+- NewsViewSet: ReadOnlyModelViewSet, GET list/retrieve новостей, отдает только is_deleted=False.
+- LeaveRequestViewSet: ModelViewSet, CRUD заявлений, отдает только is_deleted=False и заявки не удаленных сотрудников.
+- DevelopmentPlanViewSet: ReadOnlyModelViewSet, GET list/retrieve планов, отдает только is_deleted=False, не удаленных сотрудников, без удаленных вложенных навыков и задач.
 
 ===
 5. ПРИЛОЖЕНИЕ accounts/
@@ -482,6 +482,9 @@ models.py: Employee
 - phone: CharField max_length=40. Телефон/внутренний номер.
 - bio: TextField blank=True. Краткая информация.
 - hire_date: DateField. Дата приема.
+- is_deleted: BooleanField default=False. Признак soft delete.
+- deleted_at: DateTimeField null=True blank=True. Дата пометки на удаление.
+- soft_delete(): помечает сотрудника удаленным без физического удаления строки.
 - manager: ForeignKey("self", null=True, blank=True, on_delete=SET_NULL, related_name="team_members"). Самосвязь: у сотрудника может быть руководитель, у руководителя можно получить team_members.
 - user: OneToOneField(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=SET_NULL, related_name="employee_profile"). Связь с Django User. Один пользователь — один профиль сотрудника.
 - Meta.ordering = ["full_name"].
@@ -560,8 +563,9 @@ models.py: News
 - title: CharField max_length=180.
 - text: TextField.
 - published_at: DateTimeField.
-- author: ForeignKey(settings.AUTH_USER_MODEL, on_delete=CASCADE, related_name="news_items").
+- author: ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=SET_NULL, related_name="news_items").
 - category: CharField max_length=40, choices=CATEGORY_CHOICES.
+- is_deleted/deleted_at/soft_delete — soft delete для новости.
 - Meta.ordering = ["-published_at"].
 - __str__ возвращает title.
 
@@ -574,12 +578,15 @@ views.py:
 
 --- news_feed_api(request)
 - @login_required.
-- page_number = request.GET.get("page", 1).
-- Paginator(News.objects.select_related("author"), 6).
+- page берется из GET-параметра page и явно приводится к положительному числу.
+- page_size берется из GET-параметра page_size, по умолчанию 6, максимум 20.
+- Некорректные page=abc, page=0, page=-1 приводятся к page=1.
+- Слишком большой page возвращает пустой items и has_next=False, без падения view.
+- Paginator(News.objects.filter(is_deleted=False).select_related("author"), page_size).
 - Возвращает JsonResponse:
   items: title, text, category display, published_at строкой, author;
-  has_next: bool;
-  next_page: номер следующей страницы или None.
+  current_page, total_pages, total_items, page_size;
+  has_next, has_previous, next_page, previous_page.
 - Используется static/js/news.js для infinite scroll.
 
 urls.py:
@@ -601,13 +608,16 @@ models.py: LeaveRequest
   sent = Отправлено;
   approved = Согласовано;
   rejected = Отклонено.
-- employee: ForeignKey(Employee, on_delete=CASCADE, related_name="leave_requests").
+- employee: ForeignKey(Employee, on_delete=PROTECT, related_name="leave_requests").
 - start_date: DateField.
 - end_date: DateField.
 - vacation_type: CharField max_length=30, choices=VACATION_TYPES.
 - comment: TextField blank=True.
 - status: CharField max_length=20, choices=STATUS_CHOICES, default="sent".
 - created_at: DateTimeField auto_now_add=True.
+- updated_at: DateTimeField auto_now=True.
+- is_deleted/deleted_at/soft_delete — soft delete для заявки.
+- request_number property — человекочитаемый номер заявки вида REQ-2026-0001 без замены primary key.
 - Meta.ordering = ["-created_at"].
 - __str__ возвращает сотрудника и период.
 - Логика статусов простая: заявка создается в status="sent", изменение статуса возможно через админку/API.
@@ -621,6 +631,12 @@ views.py:
   Заявление на отпуск, удаленная работа, справка, изменение персональных данных.
 - Это сделано для MVP, потому что реальные типы КЭДО-документов не моделируются отдельной таблицей.
 - Рендерит templates/kedo/index.html.
+
+urls.py:
+- "" -> kedo_index, name=kedo_index.
+- "leave/create/" -> leave_create, name=leave_create.
+- "leave/new/" -> leave_create, name=leave_create_legacy. Совместимый старый URL.
+- "leave/<int:pk>/" -> leave_detail, name=leave_detail.
 
 --- leave_create(request)
 - @login_required.
@@ -639,8 +655,9 @@ forms.py: LeaveRequestForm
 - ModelForm для LeaveRequest.
 - fields: start_date, end_date, vacation_type, comment.
 - DateInput type=date для дат.
+- В __init__ форма выставляет HTML min/max для start_date и end_date: от текущей даты до текущая дата + 1 год.
 - Textarea rows=4 для comment.
-- clean(): если end_date < start_date, ValidationError "Дата окончания не может быть раньше даты начала."
+- clean(): backend-валидация дат. Дата начала не может быть в прошлом; дата начала и дата окончания не могут быть дальше чем на 1 год; дата окончания не может быть раньше даты начала; длительность отпуска не может превышать 60 календарных дней.
 
 ===
 9. ПРИЛОЖЕНИЕ onboarding/
@@ -667,6 +684,9 @@ urls.py:
 models.py:
 --- Skill
 - name: CharField max_length=100 unique=True.
+- is_deleted: BooleanField default=False.
+- deleted_at: DateTimeField null=True blank=True.
+- soft_delete(): пометка навыка удаленным без физического удаления.
 - Meta.ordering = ["name"].
 - __str__ возвращает name.
 
@@ -675,13 +695,14 @@ models.py:
   planned = Запланирован;
   active = В работе;
   completed = Завершен.
-- employee: ForeignKey(Employee, on_delete=CASCADE, related_name="development_plans").
+- employee: ForeignKey(Employee, on_delete=PROTECT, related_name="development_plans").
 - goal: CharField max_length=180.
 - description: TextField.
 - deadline: DateField.
 - status: CharField max_length=20, choices=STATUS_CHOICES, default="active".
 - manager_comment: TextField blank=True.
 - skills: ManyToManyField(Skill, blank=True, related_name="plans").
+- is_deleted/deleted_at/soft_delete — soft delete для плана.
 - Meta.ordering = ["deadline"].
 - __str__ = employee + goal.
 
@@ -690,10 +711,11 @@ models.py:
   todo = К выполнению;
   progress = В процессе;
   done = Выполнено.
-- plan: ForeignKey(DevelopmentPlan, on_delete=CASCADE, related_name="tasks").
+- plan: ForeignKey(DevelopmentPlan, on_delete=PROTECT, related_name="tasks").
 - title: CharField max_length=160.
 - description: TextField blank=True.
 - status: CharField max_length=20, choices=STATUS_CHOICES, default="todo".
+- is_deleted/deleted_at/soft_delete — soft delete для задачи.
 - Meta.ordering = ["id"].
 - __str__ возвращает title.
 

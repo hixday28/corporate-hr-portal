@@ -1,8 +1,10 @@
 from django.conf import settings
 from django.db import models
 
+from config.models import SoftDeleteModel
 
-class Employee(models.Model):
+
+class Employee(SoftDeleteModel):
     full_name = models.CharField("ФИО", max_length=160)
     position = models.CharField("Должность", max_length=120)
     department = models.CharField("Отдел", max_length=120)

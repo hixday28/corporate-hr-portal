@@ -10,16 +10,22 @@ from .models import DevelopmentPlan, DevelopmentTask
 @login_required
 def development_index(request):
     employee = getattr(request.user, "employee_profile", None)
-    plans = DevelopmentPlan.objects.filter(employee=employee).prefetch_related("skills", "tasks") if employee else []
+    if employee and employee.is_deleted:
+        employee = None
+    plans = DevelopmentPlan.objects.filter(
+        employee=employee,
+        is_deleted=False,
+    ).prefetch_related("skills", "tasks") if employee else []
     plans_data = []
     for plan in plans:
-        tasks = list(plan.tasks.all())
+        tasks = list(plan.tasks.filter(is_deleted=False))
         total = len(tasks)
         done = sum(1 for task in tasks if task.status == "done")
         progress = int(done / total * 100) if total else 0
         plans_data.append(
             {
                 "plan": plan,
+                "skills": list(plan.skills.filter(is_deleted=False)),
                 "tasks": tasks,
                 "total": total,
                 "done": done,
@@ -40,7 +46,9 @@ def development_index(request):
 @login_required
 def task_create(request, plan_id: int):
     employee = getattr(request.user, "employee_profile", None)
-    plan = get_object_or_404(DevelopmentPlan, pk=plan_id, employee=employee)
+    if employee and employee.is_deleted:
+        employee = None
+    plan = get_object_or_404(DevelopmentPlan, pk=plan_id, employee=employee, is_deleted=False)
     form = DevelopmentTaskForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
         task = form.save(commit=False)
@@ -53,7 +61,9 @@ def task_create(request, plan_id: int):
 @login_required
 def task_status_update(request, pk: int):
     employee = getattr(request.user, "employee_profile", None)
-    task = get_object_or_404(DevelopmentTask, pk=pk, plan__employee=employee)
+    if employee and employee.is_deleted:
+        employee = None
+    task = get_object_or_404(DevelopmentTask, pk=pk, plan__employee=employee, is_deleted=False, plan__is_deleted=False)
     if request.method == "POST":
         new_status = request.POST.get("status")
         if new_status in dict(DevelopmentTask.STATUS_CHOICES):

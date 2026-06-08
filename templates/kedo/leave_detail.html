@@ -4,12 +4,14 @@
 <section class="document card">
     <p class="eyebrow">Сформированное заявление</p>
     <h1>Заявление на отпуск</h1>
+    <p>Заявка №<strong>{{ leave_request.request_number }}</strong></p>
     <p>Прошу предоставить мне отпуск типа <strong>{{ leave_request.get_vacation_type_display }}</strong>
         с <strong>{{ leave_request.start_date }}</strong> по <strong>{{ leave_request.end_date }}</strong>.</p>
     <p>Сотрудник: <strong>{{ leave_request.employee.full_name }}</strong></p>
     <p>Должность: {{ leave_request.employee.position }}, отдел: {{ leave_request.employee.department }}</p>
     {% if leave_request.comment %}<p>Комментарий: {{ leave_request.comment }}</p>{% endif %}
     <p>Статус: <span class="pill">{{ leave_request.get_status_display }}</span></p>
+    <p class="muted">Создано: {{ leave_request.created_at|date:"d.m.Y H:i" }} · Обновлено: {{ leave_request.updated_at|date:"d.m.Y H:i" }}</p>
     <a class="secondary" href="{% url 'kedo_index' %}">Вернуться в КЭДО</a>
 </section>
 {% endblock %}

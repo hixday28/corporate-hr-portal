@@ -21,6 +21,9 @@
 - Infinite Scroll новостей через JavaScript и JSON endpoint.
 - Раздел КЭДО с кадровыми сервисами.
 - Форма заявления на отпуск.
+- Backend- и frontend-ограничения дат отпуска.
+- Человекочитаемый номер заявки формата `REQ-2026-0001`.
+- Даты создания и обновления заявки.
 - Сохранение заявок в базе данных.
 - Сформированное заявление после отправки формы.
 - Онбординг для новых сотрудников.
@@ -29,7 +32,10 @@
 - Карточка сотрудника.
 - Индивидуальный план развития.
 - Задачи развития.
+- Изменение статуса задач ИПР из таблицы.
+- Прогресс выполнения задач ИПР.
 - Навыки и связь Many-to-Many между планом развития и навыками.
+- Soft delete для доменных сущностей без физического удаления из пользовательских разделов.
 - Импорт сотрудников из CSV.
 - Swagger/OpenAPI.
 - Django Admin.
@@ -47,7 +53,7 @@ Backend реализован на Django. Функциональность ра�
 
 База данных — SQLite. Для учебного MVP этого достаточно: база не требует отдельной настройки, работает локально и подходит для демонстрации моделей, связей и миграций.
 
-API реализован через Django REST Framework. Документация API доступна через drf-spectacular и Swagger UI.
+API реализован через Django REST Framework. Документация API доступна через drf-spectacular и Swagger UI. JSON endpoint новостей поддерживает параметры `page` и `page_size`, возвращает метаданные пагинации и сохраняет infinite scroll в интерфейсе.
 
 ## Используемые технологии
 
@@ -110,6 +116,8 @@ erDiagram
         string phone
         text bio
         date hire_date
+        bool is_deleted
+        datetime deleted_at
     }
 
     NEWS {
@@ -118,6 +126,8 @@ erDiagram
         text text
         datetime published_at
         string category
+        bool is_deleted
+        datetime deleted_at
     }
 
     LEAVE_REQUEST {
@@ -127,6 +137,10 @@ erDiagram
         string vacation_type
         text comment
         string status
+        datetime created_at
+        datetime updated_at
+        bool is_deleted
+        datetime deleted_at
     }
 
     DEVELOPMENT_PLAN {
@@ -136,6 +150,8 @@ erDiagram
         date deadline
         string status
         text manager_comment
+        bool is_deleted
+        datetime deleted_at
     }
 
     DEVELOPMENT_TASK {
@@ -143,13 +159,32 @@ erDiagram
         string title
         text description
         string status
+        bool is_deleted
+        datetime deleted_at
     }
 
     SKILL {
         int id
         string name
+        bool is_deleted
+        datetime deleted_at
     }
 ```
+
+## API новостей
+
+Infinite scroll использует endpoint:
+
+```text
+/news/api/feed/?page=1&page_size=6
+```
+
+Параметры:
+
+- `page` — номер страницы, некорректные значения приводятся к первой странице;
+- `page_size` — размер страницы, по умолчанию `6`, максимум `20`.
+
+Ответ содержит `items`, `current_page`, `total_pages`, `total_items`, `page_size`, `has_next`, `has_previous`, `next_page`, `previous_page`.
 
 ## Скриншоты
 
@@ -281,6 +316,9 @@ locust -f locustfile.py --headless -u 2 -r 2 --run-time 5s --host http://127.0.0
 - Интеграция с внешним REST API.
 - Темная тема через LocalStorage.
 - Infinite Scroll через JavaScript.
+- Расширенная пагинация JSON endpoint новостей.
+- Soft delete для сотрудников, новостей, КЭДО-заявок, планов развития, задач и навыков.
+- `updated_at` и публичный номер заявки для КЭДО.
 - Locust-нагрузочный сценарий.
 - Django Admin для управления данными.
 

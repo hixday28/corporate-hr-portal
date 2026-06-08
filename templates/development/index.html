@@ -21,7 +21,7 @@
             <a class="secondary small" href="{% url 'development_task_create' item.plan.pk %}">+ Добавить задачу</a>
         </div>
         <div class="chips">
-            {% for skill in item.plan.skills.all %}
+            {% for skill in item.skills %}
                 <span>{{ skill.name }}</span>
             {% endfor %}
         </div>

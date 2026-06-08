@@ -10,3 +10,20 @@
     </form>
 </section>
 {% endblock %}
+{% block scripts %}
+<script>
+const startDateInput = document.querySelector('input[name="start_date"]');
+const endDateInput = document.querySelector('input[name="end_date"]');
+
+if (startDateInput && endDateInput) {
+    const updateEndDateMin = () => {
+        endDateInput.min = startDateInput.value || startDateInput.min;
+        if (endDateInput.value && endDateInput.value < endDateInput.min) {
+            endDateInput.value = endDateInput.min;
+        }
+    };
+    startDateInput.addEventListener("change", updateEndDateMin);
+    updateEndDateMin();
+}
+</script>
+{% endblock %}
